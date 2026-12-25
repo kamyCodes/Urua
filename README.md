@@ -11,6 +11,8 @@ Built for accessory sellers in Uyo first. Web only, mobile first, light on small
 - **Storefront setup**: shop name, unique URL-safe slug, short bio, Nigerian WhatsApp number, optional logo and one of six accent colours.
 - **Product management**: add, edit, reorder, hide, delete, switch in stock or sold out, and manage up to six photos per product.
 - **Dashboard**: total shop views, views for the last seven days (one simple chart), and WhatsApp taps per product.
+- **In-app customer chat** with read/unread inbox indicators, product-context conversations, and optional email alerts.
+- **Storefront trust details**: public service area, delivery or pickup notes, optional public business email, and a customer reporting path.
 - **Public storefront and product pages**, server rendered, with a sticky WhatsApp button and prefilled messages.
 - **Rich link previews** for WhatsApp, X/Twitter and other apps: server-rendered Open Graph and Twitter tags plus a generated 1200×630 preview image for each shop.
 - **Installable vendor dashboard (PWA)** with an offline fallback page.
@@ -39,7 +41,9 @@ src/
     (auth)/login, signup         Vendor log in and sign up
     auth/callback                 Email confirmation callback (code and token_hash flows)
     (vendor)/onboarding           Create a shop
-    (vendor)/dashboard            Overview, products, storefront settings, share link
+    (vendor)/dashboard            Overview, products, storefront settings, messages and share link
+      messages                    Vendor chat inbox
+    messages                      Customer conversations
     s/[slug]                      Public storefront
     s/[slug]/p/[productId]        Public product page
     s/[slug]/opengraph-image      Generated 1200×630 preview image (route handler)
@@ -48,7 +52,7 @@ src/
   features/                       Feature folders (UI, server actions, types) for auth, storefront, products, dashboard, events, images, share
   lib/                            Data access, validation, Supabase clients, palette, phone, WhatsApp, formatting helpers
   middleware.ts                   Auth cookie refresh, only on vendor and auth routes
-supabase/migrations/              Four SQL migrations (run in order)
+supabase/migrations/              Six SQL migrations (run in order)
 public/sw.js                      Service worker
 scripts/generate-icons.mjs        Generates PWA icons from the brand mark
 public/images/                    Landing page photos + CREDITS.md
@@ -75,8 +79,10 @@ npm install
    | 2 | `20261225000200_rls.sql` | Row Level Security policies and table/column grants |
    | 3 | `20261225000300_functions.sql` | `save_product`, `get_storefront_analytics`, `record_storefront_event` |
    | 4 | `20261225000400_storage.sql` | Public `storefronts` bucket (2 MB limit) and storage policies |
+      | 5 | `20261225000500_chat.sql` | Authenticated customer/vendor threads, messages, RLS and realtime |
+      | 6 | `20261225000600_customer_chat_quality.sql` | Read states, service and delivery details, public contact email, and reports |
 
-   Migration 4 creates the storage bucket and its policies automatically. You do not need to create the bucket by hand. If you prefer the Supabase CLI, you can link the project and run `supabase db push` instead.
+   Migration 4 creates the storage bucket and its policies automatically. Migration 5–6 enable chat and customer trust features. If you prefer the Supabase CLI, link the project and run `supabase db push`.
 
 ### 3. Configure Auth URLs and the email template
 
@@ -110,6 +116,9 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-or-publishable-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 EVENT_RATE_SALT=replace-with-a-long-random-string
+RESEND_API_KEY=re_xxxxxxxxx
+CHAT_EMAIL_FROM=Urua <notifications@example.com>
+SUPPORT_EMAIL=support@example.com
 ```
 
 Generate a salt with `openssl rand -hex 32`, or on Windows:
@@ -143,6 +152,11 @@ Open [http://localhost:3000](http://localhost:3000). If the Supabase variables a
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server | Anon / publishable key. Public by design; RLS protects data. |
 | `NEXT_PUBLIC_SITE_URL` | Metadata, canonical URLs, share links, auth redirects | No trailing slash. Example: `https://your-domain.vercel.app`. Falls back to Vercel's production URL, then `http://localhost:3000`. |
 | `EVENT_RATE_SALT` | Server only | Secret for hashing visitor IP + user agent for rate limiting. Use a long random value in production. If omitted, each server instance uses a random salt, so limits are weaker. |
+| `RESEND_API_KEY` | Server only | Resend API key for customer chat and support report emails. |
+| `CHAT_EMAIL_FROM` | Server only | Sender address on a domain verified with Resend. |
+| `SUPPORT_EMAIL` | Server only | Inbox for customer reports. |
+
+Set the three Resend variables in `.env.local` and Vercel to enable chat alerts and report notifications. Email alerts are best-effort: messages and reports remain stored in Supabase if the email service is temporarily unavailable. Chat alerts to vendors use the optional **Public business email** set in storefront settings; that address is displayed on the public shop page. Customer reply alerts are separately opt-in.
 
 ## How it works
 
@@ -178,6 +192,15 @@ Open [http://localhost:3000](http://localhost:3000). If the Supabase variables a
 - **Rate limit:** 60 events per hashed visitor key per 10-minute fixed window, enforced inside the `record_storefront_event` database function. Throttle rows older than a day are cleaned up opportunistically.
 - **Day boundaries** in the dashboard use `Africa/Lagos` (UTC+1, no daylight saving).
 
+### In-app conversations
+
+- Customers need an account to start or continue a conversation. Customer signup returns to the shop or product they came from; it does not require opening a vendor storefront.
+- The customer’s account email is shared with the shop when they start a chat. They can separately opt in to email alerts when the vendor replies.
+- Vendors can set an optional public business email to receive new-chat alerts. The address is shown on their public storefront; if left blank, unread indicators remain available in the dashboard.
+- Messages are private to the customer and the shop owner under RLS. Message text is also sent to Resend for opted-in email alerts.
+- Each participant has independent unread state. The dashboard shows unread conversation counts and the inbox highlights unanswered customer messages.
+- Reports are accepted from signed-in customers and sent to `SUPPORT_EMAIL` when Resend is configured.
+
 ## Database and security
 
 | Table / function | Purpose |
@@ -187,6 +210,8 @@ Open [http://localhost:3000](http://localhost:3000). If the Supabase variables a
 | `product_images` | Ordered image variants (`path_sm`, `path_md`, `path_lg`) and the large image's pixel size. |
 | `storefront_events` | Anonymous funnel events. Vendors can read events only for their own shop. Clients cannot insert directly. |
 | `event_throttle` | Fixed-window counters keyed by hashed visitor key. RLS enabled, no client grants and no policies. |
+| `chat_threads`, `chat_messages` | Customer/vendor conversations with participant-only RLS and separate unread timestamps. |
+| `storefront_reports` | Customer reports tied to a shop and optionally a conversation. |
 | `save_product(...)` | `SECURITY INVOKER`: creates or updates a product and replaces its ordered images in one transaction. RLS applies; image paths must live under the caller's own storage folder. |
 | `get_storefront_analytics(...)` | `SECURITY INVOKER`: returns totals, seven daily view counts and per-product taps in one JSON response. RLS limits rows to the caller's shop. |
 | `record_storefront_event(...)` | `SECURITY DEFINER` with `set search_path = ''`: validates the shop, event type, product visibility and rate limit before inserting. Exposed to `anon` so visitors can record events without an account. |
@@ -271,9 +296,9 @@ npm run build
 Status of this version:
 
 - **Passed here:** `tsc --noEmit` and `next build`, both without env and with the workspace `.env` (all vendor routes dynamic, marketing and offline pages static).
-- **Passed in PGlite (Postgres in WASM):** all four migrations applied, plus 44 checks covering constraints, RLS, column grants, RPC permissions, product save, path rejection, storage folder policies, event capture, the 60-event rate limit and analytics results. The hosted Supabase and storage schemas were stubbed for this test; it is not a replacement for a test against your real Supabase project.
+- **Passed in PGlite (Postgres in WASM):** the original four migrations applied, plus 44 checks covering the original schema, RLS, RPC permissions, storage policies and analytics. The new chat and customer-quality migrations have not been run in that harness yet; this is not a replacement for testing against your real Supabase project.
 - **Checked in the browser preview:** landing page (desktop and narrow mobile viewport), setup page when Supabase is not configured, a public storefront and a product page against a temporary local REST mock. The generated preview image was downloaded and viewed (1200×630 PNG); the Open Graph and Twitter tags and the prefilled `wa.me` links were checked in the rendered HTML. The event endpoint returned 202 for a valid event and 400 for an invalid one.
-- **Checked against the configured remote project:** the workspace `.env` points to a hosted Supabase project and the anon connection works, but the four migrations have not been applied there yet, so its tables and RPCs are missing. Until they are run, shop links show the error screen and vendor saves cannot work. Login and sign-up pages do render the real forms.
+- **Remote database status:** migration application has not been verified for the current six-file migration set. Check the Supabase project named by `NEXT_PUBLIC_SUPABASE_URL` and run any missing migrations in order before testing shop pages, chat, or reports.
 - **Not run here:** real Supabase sign-up, email delivery, onboarding form submission, browser photo compression and upload to Storage, the authenticated dashboard with live data, PWA installation on a phone, and deployment to Vercel. The temporary test harness and mock were removed.
 
 ## Landing page photos
@@ -288,7 +313,7 @@ The landing page uses four free-licence stock photos stored locally as WebP file
 | Confirmation link says it has expired | Use the `token_hash` email template above so the link works on any device. Also check that the callback URL is listed in Supabase Redirect URLs. |
 | No confirmation email arrives | Supabase's built-in SMTP is heavily rate-limited on free projects. Wait and retry, or configure custom SMTP. For local testing, turn off Confirm email. |
 | Shop page shows “We couldn't find that shop” | Check the slug, and make sure the migrations ran and the shop exists. In local development, the storefront also returns 404 when Supabase is not configured. |
-| Shop link shows the error screen and the server log says “Could not load this storefront” | The four migrations have not been run in the Supabase project named by `NEXT_PUBLIC_SUPABASE_URL`, or they were run in a different project. Run them in SQL Editor in order, then reload. |
+| Shop link shows the error screen and the server log says “Could not load this storefront” | The migrations have not been run in the Supabase project named by `NEXT_PUBLIC_SUPABASE_URL`, or they were run in a different project. Run them in SQL Editor in order, then reload. |
 | Photos upload but do not appear on the shop | Confirm migration 4 ran, the `storefronts` bucket is public, and `NEXT_PUBLIC_SUPABASE_URL` was set at build time. Redeploy after changing it. |
 | Preview image is old in WhatsApp | The card URL is versioned and cached for an hour; WhatsApp caches previews on its side. Share the link again after a while or change a product to bump the version. |
 | Preview image fails while the page works | Check Vercel function logs for `[og]`. If the photo cannot be fetched or converted, the card falls back to the logo or monogram; verify the storage bucket is public. |

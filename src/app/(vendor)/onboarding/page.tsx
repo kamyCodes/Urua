@@ -49,7 +49,23 @@ export default async function OnboardingPage() {
         </div>
 
         <div className="mt-9">
-          <StorefrontForm mode="create" userId={user.id} siteHost={siteHost} />
+          <StorefrontForm
+            mode="create"
+            userId={user.id}
+            siteHost={siteHost}
+            initial={{
+              name: '',
+              slug: '',
+              bio: '',
+              serviceArea: '',
+              deliveryInfo: '',
+              publicContactEmail: '',
+              whatsapp: '',
+              accent: 'ink',
+              logoPath: null,
+              logoUrl: null,
+            }}
+          />
         </div>
       </main>
     </div>

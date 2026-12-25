@@ -9,8 +9,9 @@ import { getStorefrontForOwner } from '@/lib/data/storefronts'
 import { initialsFor } from '@/lib/format'
 import { getAccent } from '@/lib/palette'
 import { storefrontUrl } from '@/lib/site'
+import { formatNaira } from '@/lib/format'
 import { responsiveImage } from '@/lib/supabase/storage'
-import { shopShareMessage } from '@/lib/whatsapp'
+import { productShareMessage, shopShareMessage } from '@/lib/whatsapp'
 
 export const metadata: Metadata = {
   title: 'Share your link',
@@ -43,6 +44,7 @@ export default async function SharePage() {
   const palette = getAccent(shop.accent)
   const coverProduct = products.find((product) => product.isVisible && product.images[0])
   const cover = coverProduct?.images[0] ? responsiveImage(coverProduct.images[0]) : null
+  const visibleProducts = products.filter((product) => product.isVisible)
 
   const whatsappShareLink = `https://wa.me/?text=${encodeURIComponent(shopShareMessage(shop.name, publicUrl))}`
 
@@ -113,6 +115,56 @@ export default async function SharePage() {
               ))}
             </ol>
           </section>
+
+          {visibleProducts.length > 0 ? (
+            <section aria-labelledby="product-share-title" className="card p-6 sm:p-8">
+              <h2 id="product-share-title" className="text-base font-semibold tracking-[-0.015em]">
+                Share a product directly
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted">
+                Send one product link or copy a ready-to-post WhatsApp Status message.
+              </p>
+              <ul className="mt-5 divide-y divide-line">
+                {visibleProducts.map((product) => {
+                  const productUrl = `${publicUrl}/p/${product.id}`
+                  const image = product.images[0] ? responsiveImage(product.images[0]) : null
+                  const shareText = productShareMessage(product.name, shop.name, product.priceNaira, productUrl)
+                  return (
+                    <li key={product.id} className="py-5 first:pt-0 last:pb-0">
+                      <div className="flex items-center gap-3">
+                        <div className="h-14 w-12 shrink-0 overflow-hidden rounded-xl bg-paper">
+                          {image ? (
+                            <img
+                              src={image.sm}
+                              srcSet={image.srcSet}
+                              sizes="48px"
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : null}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold">{product.name}</p>
+                          <p className="mt-1 text-xs text-muted">
+                            {formatNaira(product.priceNaira)} · {product.inStock ? 'In stock' : 'Sold out'}
+                          </p>
+                        </div>
+                      </div>
+                      <ShareActions
+                        url={productUrl}
+                        shopName={`${product.name} from ${shop.name}`}
+                        shareText={shareText}
+                        shareLabel="Share product"
+                        className="mt-3"
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ) : null}
         </div>
 
         <aside className="lg:sticky lg:top-8" aria-label="WhatsApp link preview">

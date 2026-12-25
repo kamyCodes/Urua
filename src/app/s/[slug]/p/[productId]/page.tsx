@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ShopAvatar } from '@/components/ShopAvatar'
@@ -26,6 +26,8 @@ import { buildProductMetadata } from '@/features/storefront/metadata'
 import { getPublicStorefrontBySlug } from '@/lib/data/storefronts'
 import { formatNaira } from '@/lib/format'
 import { accentCssVars } from '@/lib/palette'
+import { getSiteUrl } from '@/lib/site'
+import { responsiveImage } from '@/lib/supabase/storage'
 import { buildWhatsAppUrl, productEnquiryMessage } from '@/lib/whatsapp'
 
 interface ProductPageProps {
@@ -51,9 +53,70 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const chatUrl = buildWhatsAppUrl(shop.whatsappNumber, productEnquiryMessage(product.name))
   const more = shop.products.filter((item) => item.id !== product.id).slice(0, 4)
+  const siteUrl = getSiteUrl()
+  const storefrontUrl = `${siteUrl}/s/${shop.slug}`
+  const productUrl = `${storefrontUrl}/p/${product.id}`
+  const cover = product.images[0]
+  const image = cover ? responsiveImage(cover) : null
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Product',
+        name: product.name,
+        description: product.description || `Ask ${shop.name} about ${product.name} on WhatsApp.`,
+        image: image?.lg ? [image.lg] : undefined,
+        sku: product.id,
+        brand: {
+          '@type': 'Brand',
+          name: shop.name,
+        },
+        offers: {
+          '@type': 'Offer',
+          url: productUrl,
+          priceCurrency: 'NGN',
+          price: product.priceNaira,
+          availability: product.inStock
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock',
+          seller: {
+            '@type': 'Organization',
+            name: shop.name,
+          },
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Urua',
+            item: siteUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: shop.name,
+            item: storefrontUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: product.name,
+            item: productUrl,
+          },
+        ],
+      },
+    ],
+  }
 
   return (
     <div className="min-h-dvh bg-cream text-ink" style={accentCssVars(shop.accent)}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <PageViewTracker slug={shop.slug} productId={product.id} />
       <ShopTopBar />
 
@@ -137,6 +200,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <WhatsAppIcon size={21} />
                 {product.inStock ? 'Ask about this on WhatsApp' : 'Ask if it is back on WhatsApp'}
               </TapToChat>
+              <Link
+                href={`/messages/start?slug=${encodeURIComponent(shop.slug)}&product=${encodeURIComponent(product.id)}`}
+                className="mt-2 flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full border border-line px-6 text-base font-semibold"
+              >
+                <MessageCircle aria-hidden="true" size={21} />
+                Chat in Urua
+              </Link>
               <p className="mt-3 text-center text-xs leading-relaxed text-muted">
                 You&apos;ll chat directly with {shop.name} on WhatsApp. No payment is taken on Urua.
               </p>
@@ -166,7 +236,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <ShopAvatar name={shop.name} logoPath={shop.logoPath} accent={shop.accent} size="md" />
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <CardTitle className="truncate font-semibold">{shop.name}</CardTitle>
-                  <CardDescription className="truncate">
+                  <CardDescription className="whitespace-normal break-words leading-relaxed">
                     {shop.bio || `${shop.products.length} pieces in the shop`}
                   </CardDescription>
                 </div>
@@ -200,7 +270,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         ) : null}
       </main>
 
-      <ShopFooter />
+      <ShopFooter slug={shop.slug} />
 
       <div aria-hidden="true" className="h-28" />
 
@@ -216,7 +286,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             href={chatUrl}
             slug={shop.slug}
             productId={product.id}
-            className="shop-cta inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold sm:flex-none"
+            className="shop-cta inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold"
           >
             <WhatsAppIcon size={18} />
             <span className="sm:hidden">
@@ -226,6 +296,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {product.inStock ? 'Ask on WhatsApp' : 'Ask about restock'}
             </span>
           </TapToChat>
+          <Link
+            href={`/messages/start?slug=${encodeURIComponent(shop.slug)}&product=${encodeURIComponent(product.id)}`}
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-cream text-ink sm:w-auto sm:px-4"
+            title="Chat in Urua"
+          >
+            <MessageCircle aria-hidden="true" size={18} />
+            <span className="hidden sm:ml-2 sm:inline">Chat</span>
+          </Link>
         </div>
       </div>
     </div>

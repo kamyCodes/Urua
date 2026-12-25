@@ -18,6 +18,7 @@ export async function middleware(request: NextRequest) {
   const { url, anonKey, configured } = getSupabaseConfig()
 
   const isVendorArea = pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding')
+  const isCustomerMessages = pathname === '/messages' || pathname.startsWith('/messages/')
 
   if (!configured || !url || !anonKey) {
     if (isVendorArea) {
@@ -25,6 +26,13 @@ export async function middleware(request: NextRequest) {
       target.pathname = '/login'
       target.search = ''
       target.searchParams.set('setup', '1')
+      return NextResponse.redirect(target)
+    }
+    if (isCustomerMessages) {
+      const target = request.nextUrl.clone()
+      target.pathname = '/login'
+      target.search = ''
+      target.searchParams.set('next', `${pathname}${search}`)
       return NextResponse.redirect(target)
     }
     return NextResponse.next()
@@ -56,7 +64,7 @@ export async function middleware(request: NextRequest) {
 
   const isAuthPage = pathname === '/login' || pathname === '/signup'
 
-  if (!user && isVendorArea) {
+  if (!user && (isVendorArea || isCustomerMessages)) {
     const target = request.nextUrl.clone()
     target.pathname = '/login'
     target.search = ''
@@ -75,5 +83,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/onboarding', '/login', '/signup'],
+  matcher: ['/dashboard/:path*', '/onboarding', '/messages/:path*', '/login', '/signup'],
 }

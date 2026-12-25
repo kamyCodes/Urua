@@ -1,6 +1,6 @@
 'use client'
 
-import { ExternalLink, LayoutDashboard, LogOut, Package, Share2, Store } from 'lucide-react'
+import { ExternalLink, LayoutDashboard, LogOut, MessageCircle, Package, Share2, Store } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 interface DashboardShellProps {
   children: ReactNode
   userEmail: string
+  unreadMessageCount: number
   storefront: {
     name: string
     slug: string
@@ -24,6 +25,7 @@ interface DashboardShellProps {
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard, exact: true },
+  { label: 'Messages', href: '/dashboard/messages', icon: MessageCircle, exact: false },
   { label: 'Products', href: '/dashboard/products', icon: Package, exact: false },
   { label: 'Storefront', href: '/dashboard/storefront', icon: Store, exact: false },
   { label: 'Share link', href: '/dashboard/share', icon: Share2, exact: false },
@@ -34,7 +36,7 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-export function DashboardShell({ children, userEmail, storefront, siteHost }: DashboardShellProps) {
+export function DashboardShell({ children, userEmail, unreadMessageCount, storefront, siteHost }: DashboardShellProps) {
   const pathname = usePathname()
   const palette = getAccent(storefront.accent)
   const publicPath = `/s/${storefront.slug}`
@@ -97,6 +99,11 @@ export function DashboardShell({ children, userEmail, storefront, siteHost }: Da
                   >
                     <Icon aria-hidden="true" size={19} strokeWidth={active ? 2.2 : 1.8} />
                     {item.label}
+                    {item.href === '/dashboard/messages' && unreadMessageCount > 0 ? (
+                      <span className="ml-auto rounded-full bg-lime px-2 py-0.5 text-xs font-bold text-ink">
+                        {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
+                      </span>
+                    ) : null}
                   </Link>
                 </li>
               )
@@ -161,7 +168,7 @@ export function DashboardShell({ children, userEmail, storefront, siteHost }: Da
         aria-label="Dashboard"
         className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream/95 px-2 pt-1.5 backdrop-blur-md lg:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(pathname, item.href, item.exact)
             const Icon = item.icon
@@ -170,7 +177,7 @@ export function DashboardShell({ children, userEmail, storefront, siteHost }: Da
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-semibold tracking-[-0.005em]"
+                  className="relative flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-semibold tracking-[-0.005em]"
                 >
                   <span
                     className={cn(
@@ -181,6 +188,11 @@ export function DashboardShell({ children, userEmail, storefront, siteHost }: Da
                     <Icon aria-hidden="true" size={19} strokeWidth={active ? 2.2 : 1.8} />
                   </span>
                   <span className={active ? 'text-ink' : 'text-muted'}>{item.label}</span>
+                  {item.href === '/dashboard/messages' && unreadMessageCount > 0 ? (
+                    <span className="absolute right-2 top-1 rounded-full bg-lime px-1.5 text-[10px] font-bold text-ink">
+                      {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             )

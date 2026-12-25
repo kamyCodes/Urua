@@ -8,6 +8,7 @@ import { ViewsChart } from '@/features/dashboard/components/ViewsChart'
 import { ShareActions } from '@/features/share/components/ShareActions'
 import { getCurrentUser } from '@/lib/auth'
 import { getStorefrontAnalytics } from '@/lib/data/analytics'
+import { getUnreadVendorThreadCount } from '@/lib/data/chat'
 import { listVendorProducts } from '@/lib/data/products'
 import { getStorefrontForOwner } from '@/lib/data/storefronts'
 import { formatCount } from '@/lib/format'
@@ -59,9 +60,10 @@ export default async function OverviewPage({ searchParams }: OverviewPageProps) 
   const shop = await getStorefrontForOwner(user.id)
   if (!shop) redirect('/onboarding')
 
-  const [products, analytics, params] = await Promise.all([
+  const [products, analytics, unreadMessages, params] = await Promise.all([
     listVendorProducts(shop.id),
     getStorefrontAnalytics(shop.id),
+    getUnreadVendorThreadCount(shop.id),
     searchParams,
   ])
 
@@ -102,7 +104,7 @@ export default async function OverviewPage({ searchParams }: OverviewPageProps) 
         </div>
       ) : null}
 
-      <section aria-label="Shop numbers" className="mt-7 grid gap-4 sm:grid-cols-3">
+      <section aria-label="Shop numbers" className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total shop views"
           value={analytics.totalViews}
@@ -121,6 +123,14 @@ export default async function OverviewPage({ searchParams }: OverviewPageProps) 
           helper="Taps on any WhatsApp button, all time."
           icon={<MessageCircle size={17} />}
         />
+        <Link href="/dashboard/messages" className="block rounded-[24px] focus-visible:outline-offset-4">
+          <StatCard
+            label="Unread chats"
+            value={unreadMessages}
+            helper={unreadMessages === 1 ? 'One customer is waiting for a reply.' : 'Customer conversations needing your attention.'}
+            icon={<MessageCircle size={17} />}
+          />
+        </Link>
       </section>
 
       {products.length === 0 ? (

@@ -1,5 +1,12 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Wordmark } from '@/components/Wordmark'
+
+export const metadata: Metadata = {
+  title: 'Shop not found',
+  description: 'This Urua storefront could not be found.',
+  robots: { index: false, follow: false },
+}
 
 export default function StorefrontNotFound() {
   return (

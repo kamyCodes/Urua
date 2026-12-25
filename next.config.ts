@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
   // Make sure Vercel bundles the preview-image fonts with the Open Graph route.
   outputFileTracingIncludes: {
     '/s/[slug]/opengraph-image': ['./src/assets/fonts/InstrumentSans-600.woff', './src/assets/fonts/InstrumentSans-700.woff'],
+    '/s/[slug]/p/[productId]/opengraph-image': ['./src/assets/fonts/InstrumentSans-600.woff', './src/assets/fonts/InstrumentSans-700.woff'],
   },
   async headers() {
     return [

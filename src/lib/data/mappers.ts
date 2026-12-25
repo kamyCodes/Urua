@@ -2,7 +2,8 @@ import { getAccent } from '@/lib/palette'
 import type { Product, ProductImage, Storefront } from '@/lib/types'
 
 export const STOREFRONT_COLUMNS =
-  'id, name, slug, bio, whatsapp_number, logo_path, accent, created_at, updated_at'
+  'id, name, slug, bio, whatsapp_number, logo_path, accent, service_area, delivery_info, public_contact_email, created_at, updated_at'
+export const STOREFRONT_OWNER_COLUMNS = STOREFRONT_COLUMNS
 
 export const PRODUCT_COLUMNS =
   'id, storefront_id, name, description, price_naira, in_stock, is_visible, position, created_at, updated_at'
@@ -17,6 +18,9 @@ export interface StorefrontRow {
   whatsapp_number: string
   logo_path: string | null
   accent: string
+  service_area?: string
+  delivery_info?: string
+  public_contact_email?: string | null
   created_at: string
   updated_at: string
 }
@@ -51,6 +55,9 @@ export function mapStorefrontRow(row: StorefrontRow): Storefront {
     name: row.name,
     slug: row.slug,
     bio: row.bio ?? '',
+    serviceArea: row.service_area ?? '',
+    deliveryInfo: row.delivery_info ?? '',
+    publicContactEmail: row.public_contact_email ?? null,
     whatsappNumber: row.whatsapp_number,
     logoPath: row.logo_path,
     accent: getAccent(row.accent).key,

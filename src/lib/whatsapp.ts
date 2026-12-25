@@ -1,4 +1,5 @@
 import { getSiteUrl } from '@/lib/site'
+import { formatNaira } from '@/lib/format'
 
 /** Build a wa.me chat link. `number` must be normalised digits, e.g. 2348031234567. */
 export function buildWhatsAppUrl(number: string, message: string): string {
@@ -15,6 +16,10 @@ export function shopEnquiryMessage(): string {
 
 export function shopShareMessage(shopName: string, url: string): string {
   return `Check out ${shopName} on Urua: ${url}`
+}
+
+export function productShareMessage(productName: string, shopName: string, priceNaira: number, url: string): string {
+  return `${productName} from ${shopName} — ${formatNaira(priceNaira)}. See details: ${url}`
 }
 
 export function shopShareUrl(slug: string): string {

@@ -47,12 +47,17 @@ export async function signUpAction(formData: FormData): Promise<AuthState> {
 
   const supabase = await createSupabaseServerClient()
   const siteUrl = getSiteUrl()
+  const intent = formData.get('intent') === 'customer' ? 'customer' : 'vendor'
+  const next = safeNextPath(
+    formData.get('next') as string | null,
+    intent === 'customer' ? '/messages' : '/onboarding',
+  )
 
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${siteUrl}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   })
 
@@ -69,10 +74,10 @@ export async function signUpAction(formData: FormData): Promise<AuthState> {
 
   // If email confirmation is turned off in Supabase, a session comes back immediately.
   if (data.session) {
-    redirect('/onboarding')
+    redirect(next)
   }
 
-  redirect('/login?message=check-email')
+  redirect(`/login?message=check-email&next=${encodeURIComponent(next)}`)
 }
 
 export async function logInAction(formData: FormData): Promise<AuthState> {

@@ -46,10 +46,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <AuthShell>
-      <p className="eyebrow text-muted">Vendor login</p>
+      <p className="eyebrow text-muted">{next.startsWith('/messages') ? 'Urua account' : 'Vendor login'}</p>
       <h1 className="display mt-4 text-[2.35rem] sm:text-[2.75rem]">Welcome back.</h1>
       <p className="mt-3 text-base leading-relaxed text-muted">
-        Log in to manage your shop, products and shareable link.
+        {next.startsWith('/messages')
+          ? 'Log in to continue your conversation with this shop.'
+          : 'Log in to manage your shop, products and shareable link.'}
       </p>
 
       {notice ? (

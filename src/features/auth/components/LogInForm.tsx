@@ -115,8 +115,13 @@ export function LogInForm({ next }: { next: string }) {
 
       <p className="pt-1 text-center text-sm text-muted">
         New to Urua?{' '}
-        <Link href="/signup" className="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink">
-          Create a free shop
+        <Link
+          href={next.startsWith('/messages')
+            ? `/signup?kind=customer&next=${encodeURIComponent(next)}`
+            : '/signup'}
+          className="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+        >
+          {next.startsWith('/messages') ? 'Create a customer account' : 'Create a free shop'}
         </Link>
       </p>
     </form>

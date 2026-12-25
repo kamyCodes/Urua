@@ -14,7 +14,8 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
   const next = safeNextPath(searchParams.get('next'), '/dashboard')
 
-  const failure = (message: string) => NextResponse.redirect(new URL(`/login?message=${message}`, origin))
+  const failure = (message: string) =>
+    NextResponse.redirect(new URL(`/login?message=${message}&next=${encodeURIComponent(next)}`, origin))
 
   if (!isSupabaseConfigured()) return failure('link-expired')
 

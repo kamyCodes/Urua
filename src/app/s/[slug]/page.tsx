@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { MessageCircle } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { PageViewTracker } from '@/features/events/components/PageViewTracker'
 import { TapToChat } from '@/features/events/components/TapToChat'
@@ -12,6 +14,8 @@ import { ShopHeader } from '@/features/storefront/components/ShopHeader'
 import { buildStorefrontMetadata } from '@/features/storefront/metadata'
 import { getPublicStorefrontBySlug } from '@/lib/data/storefronts'
 import { accentCssVars } from '@/lib/palette'
+import { getSiteUrl } from '@/lib/site'
+import { storagePublicUrl } from '@/lib/supabase/storage'
 import { buildWhatsAppUrl, shopEnquiryMessage } from '@/lib/whatsapp'
 
 interface StorefrontPageProps {
@@ -32,9 +36,48 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
 
   const chatUrl = buildWhatsAppUrl(shop.whatsappNumber, shopEnquiryMessage())
   const productCount = shop.products.length
+  const siteUrl = getSiteUrl()
+  const storefrontUrl = `${siteUrl}/s/${shop.slug}`
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'OnlineStore',
+        '@id': `${storefrontUrl}#store`,
+        name: shop.name,
+        description: shop.bio || `Browse ${shop.name} and chat on WhatsApp.`,
+        url: storefrontUrl,
+        ...(shop.logoPath
+          ? { logo: storagePublicUrl(shop.logoPath) }
+          : {}),
+        areaServed: { '@type': 'Country', name: 'Nigeria' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Urua',
+            item: siteUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: shop.name,
+            item: storefrontUrl,
+          },
+        ],
+      },
+    ],
+  }
 
   return (
     <div className="min-h-dvh bg-background text-foreground" style={accentCssVars(shop.accent)}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <PageViewTracker slug={shop.slug} />
       <ShopTopBar />
 
@@ -51,10 +94,30 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
             </h2>
           </div>
 
+          {shop.deliveryInfo ? (
+            <aside className="mb-6" aria-label="Delivery and pickup information">
+              <p className="rounded-2xl border border-border bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+                <span className="font-semibold text-foreground">Delivery & pickup: </span>
+              {shop.deliveryInfo}
+              </p>
+            </aside>
+          ) : null}
+
           {productCount > 0 ? (
             <CollectionBrowser products={shop.products} slug={shop.slug} shopName={shop.name} />
           ) : (
-            <EmptyCollection shop={shop} chatUrl={chatUrl} />
+            <>
+              <EmptyCollection shop={shop} chatUrl={chatUrl} />
+              <div className="-mt-2 flex justify-center">
+                <Link
+                  href={`/messages/start?slug=${encodeURIComponent(shop.slug)}`}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold"
+                >
+                  <MessageCircle aria-hidden="true" size={18} />
+                  Chat in Urua
+                </Link>
+              </div>
+            </>
           )}
         </section>
 
@@ -62,7 +125,7 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
         <ShopFaq shop={shop} chatUrl={chatUrl} />
       </main>
 
-      <ShopFooter />
+      <ShopFooter slug={shop.slug} />
 
       {/* Space so the sticky bar never covers the footer. */}
       <div aria-hidden="true" className="h-24" />
@@ -76,11 +139,19 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
           <TapToChat
             href={chatUrl}
             slug={shop.slug}
-            className="shop-cta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold sm:w-auto"
+            className="shop-cta inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold"
           >
             <WhatsAppIcon size={18} />
             Chat on WhatsApp
           </TapToChat>
+          <Link
+            href={`/messages/start?slug=${encodeURIComponent(shop.slug)}`}
+            className="inline-flex min-h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-cream text-ink sm:w-auto sm:px-4"
+            title="Chat in Urua"
+          >
+            <MessageCircle aria-hidden="true" size={18} />
+            <span className="hidden sm:ml-2 sm:inline">Chat</span>
+          </Link>
         </div>
       </div>
     </div>

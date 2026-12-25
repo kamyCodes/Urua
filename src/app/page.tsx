@@ -17,6 +17,7 @@ import Link from 'next/link'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { Wordmark } from '@/components/Wordmark'
 import { ACCENTS, ACCENT_KEYS } from '@/lib/palette'
+import { getSiteUrl } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
@@ -24,6 +25,13 @@ export const metadata: Metadata = {
   description:
     'Urua gives small vendors in Nigeria one shareable storefront link for WhatsApp. Add your products once, share the link everywhere, and chat with customers on WhatsApp.',
   alternates: { canonical: '/' },
+  openGraph: {
+    title: 'Urua — Your shop. One link.',
+    description:
+      'Urua gives small vendors in Nigeria one shareable storefront link for WhatsApp.',
+    url: '/',
+    type: 'website',
+  },
 }
 
 const DEMO_PRODUCTS = [
@@ -234,8 +242,38 @@ function HeroStorefrontMock() {
 }
 
 export default function LandingPage() {
+  const siteUrl = getSiteUrl()
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}#organization`,
+        name: 'Urua',
+        url: siteUrl,
+        description:
+          'Urua gives small vendors in Nigeria one shareable storefront link for WhatsApp.',
+        logo: `${siteUrl}/icons/icon-512.png`,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}#website`,
+        url: siteUrl,
+        name: 'Urua',
+        description:
+          'Create a shareable storefront link and chat with customers on WhatsApp.',
+        publisher: { '@id': `${siteUrl}#organization` },
+        inLanguage: 'en-NG',
+      },
+    ],
+  }
+
   return (
     <div className="min-h-dvh overflow-x-clip bg-paper">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <header className="sticky top-0 z-50 border-b border-line/70 bg-paper/85 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
           <Wordmark />
@@ -635,6 +673,9 @@ export default function LandingPage() {
             </Link>
             <Link href="/login" className="inline-flex min-h-12 items-center text-muted transition-colors hover:text-ink">
               Log in
+            </Link>
+            <Link href="/policies" className="inline-flex min-h-12 items-center text-muted transition-colors hover:text-ink">
+              Policies
             </Link>
           </nav>
         </div>

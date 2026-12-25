@@ -8,10 +8,13 @@ import { shopShareMessage } from '@/lib/whatsapp'
 interface ShareActionsProps {
   url: string
   shopName: string
+  shareText?: string
+  shareLabel?: string
+  statusMessage?: string
   className?: string
 }
 
-type Status = 'idle' | 'copied' | 'shared' | 'error'
+type Status = 'idle' | 'copied' | 'copied-text' | 'shared' | 'error'
 
 function legacyCopy(text: string): boolean {
   try {
@@ -34,7 +37,7 @@ function legacyCopy(text: string): boolean {
  * Copy + native share controls. Uses the Web Share API when the browser has one
  * (most Android phones), and falls back to clipboard copy on desktop browsers.
  */
-export function ShareActions({ url, shopName, className }: ShareActionsProps) {
+export function ShareActions({ url, shopName, shareText, shareLabel = 'Share shop', statusMessage, className }: ShareActionsProps) {
   const [status, setStatus] = useState<Status>('idle')
   const resetTimer = useRef<number | null>(null)
 
@@ -69,7 +72,7 @@ export function ShareActions({ url, shopName, className }: ShareActionsProps) {
         await navigator.share({
           title: `${shopName} on Urua`,
           // Some share targets ignore `url`, so keep the link in the text as a fallback.
-          text: shopShareMessage(shopName, url),
+          text: shareText ?? shopShareMessage(shopName, url),
           url,
         })
         flash('shared')
@@ -81,6 +84,20 @@ export function ShareActions({ url, shopName, className }: ShareActionsProps) {
       return
     }
     await copyLink()
+  }
+
+  async function copyStatusText() {
+    const text = shareText ?? shopShareMessage(shopName, url)
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text)
+      } else if (!legacyCopy(text)) {
+        throw new Error('copy failed')
+      }
+      flash('copied-text')
+    } catch {
+      flash('error')
+    }
   }
 
   const displayUrl = url.replace(/^https?:\/\//, '')
@@ -105,8 +122,14 @@ export function ShareActions({ url, shopName, className }: ShareActionsProps) {
         </button>
         <button type="button" onClick={shareLink} className="btn btn-outline">
           <Share2 aria-hidden="true" size={17} />
-          Share shop
+          {shareLabel}
         </button>
+        {shareText ? (
+          <button type="button" onClick={copyStatusText} className="btn btn-outline col-span-2">
+            <Copy aria-hidden="true" size={17} />
+            {status === 'copied-text' ? 'Status text copied!' : 'Copy WhatsApp Status text'}
+          </button>
+        ) : null}
       </div>
 
       <p
@@ -119,11 +142,13 @@ export function ShareActions({ url, shopName, className }: ShareActionsProps) {
       >
         {status === 'copied'
           ? 'Link copied. Paste it in WhatsApp.'
+          : status === 'copied-text'
+            ? 'Ready-to-share message copied.'
           : status === 'shared'
             ? 'Share sheet closed.'
             : status === 'error'
               ? 'Could not copy. Press and hold the link above to copy it.'
-              : ''}
+              : statusMessage ?? ''}
       </p>
     </div>
   )

@@ -2,6 +2,9 @@ export interface StorefrontFieldErrors {
   name?: string
   slug?: string
   bio?: string
+  serviceArea?: string
+  deliveryInfo?: string
+  publicContactEmail?: string
   whatsapp?: string
   accent?: string
   logo?: string

@@ -4,7 +4,7 @@ import { Wordmark } from '@/components/Wordmark'
 const STEPS = [
   { number: '01', title: 'Add your pieces', copy: 'Photos, prices and a short note for each one.' },
   { number: '02', title: 'Share one link', copy: 'Post it on your WhatsApp Status and in groups.' },
-  { number: '03', title: 'Chat and sell', copy: 'Customers tap through to your WhatsApp.' },
+  { number: '03', title: 'Chat and sell', copy: 'Customers message you in Urua or WhatsApp.' },
 ]
 
 /** Shared split-screen frame for log in and sign up. */

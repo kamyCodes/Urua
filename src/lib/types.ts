@@ -5,6 +5,9 @@ export interface Storefront {
   name: string
   slug: string
   bio: string
+  serviceArea: string
+  deliveryInfo: string
+  publicContactEmail: string | null
   whatsappNumber: string
   logoPath: string | null
   accent: AccentKey
@@ -62,3 +65,25 @@ export interface Analytics {
 }
 
 export type EventType = 'storefront_view' | 'product_view' | 'whatsapp_tap'
+
+export interface ChatThreadSummary {
+  id: string
+  storefrontId: string
+  customerId: string
+  productId: string | null
+  productName: string | null
+  status: 'open' | 'closed'
+  lastMessageAt: string
+  lastMessageSenderId: string | null
+  customerEmail: string | null
+  unread: boolean
+  storefront: Pick<Storefront, 'name' | 'slug' | 'logoPath' | 'accent'>
+}
+
+export interface ChatMessage {
+  id: number
+  threadId: string
+  senderId: string
+  body: string
+  createdAt: string
+}

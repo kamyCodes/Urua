@@ -5,6 +5,7 @@ import {
   PRODUCT_COLUMNS,
   PRODUCT_IMAGE_COLUMNS,
   STOREFRONT_COLUMNS,
+  STOREFRONT_OWNER_COLUMNS,
   groupImagesByProduct,
   mapProductRow,
   mapStorefrontRow,
@@ -101,12 +102,79 @@ export async function getPublicStorefrontBySlug(slug: string): Promise<PublicSto
   })()
 }
 
+export interface PublicSitemapEntry {
+  slug: string
+  updatedAt: string
+  productIds: string[]
+}
+
+/** Public storefront and product URLs for the sitemap. */
+export async function getPublicSitemapEntries(): Promise<PublicSitemapEntry[]> {
+  if (!isSupabaseConfigured()) return []
+
+  const supabase = createSupabasePublicClient()
+  const { data: storefrontRows, error: storefrontError } = await supabase
+    .from('storefronts')
+    .select('slug, updated_at')
+
+  if (storefrontError) {
+    console.error('[data:sitemap] storefront lookup failed:', storefrontError.message)
+    return []
+  }
+
+  const slugs = (storefrontRows ?? []).map((row) => row.slug as string)
+  if (slugs.length === 0) return []
+
+  const { data: shopRows, error: shopError } = await supabase
+    .from('storefronts')
+    .select('id, slug, updated_at')
+    .in('slug', slugs)
+
+  if (shopError) {
+    console.error('[data:sitemap] shop lookup failed:', shopError.message)
+    return []
+  }
+
+  const shopIds = (shopRows ?? []).map((row) => row.id as string)
+  if (shopIds.length === 0) return []
+
+  const { data: productRows, error: productError } = await supabase
+    .from('products')
+    .select('id, storefront_id, updated_at')
+    .in('storefront_id', shopIds)
+    .eq('is_visible', true)
+
+  if (productError) {
+    console.error('[data:sitemap] product lookup failed:', productError.message)
+  }
+
+  const shopById = new Map((shopRows ?? []).map((row) => [row.id as string, row]))
+  return (shopRows ?? []).map((shop) => {
+    const latest = (productRows ?? [])
+      .filter((product) => product.storefront_id === shop.id)
+      .reduce(
+        (max, product) =>
+          new Date(product.updated_at).getTime() > max
+            ? new Date(product.updated_at).getTime()
+            : max,
+        new Date(shop.updated_at).getTime(),
+      )
+    return {
+      slug: shop.slug as string,
+      updatedAt: new Date(latest).toISOString(),
+      productIds: (productRows ?? [])
+        .filter((product) => product.storefront_id === shop.id)
+        .map((product) => product.id as string),
+    }
+  })
+}
+
 /** The signed-in vendor's own storefront. Cached per request so layout and page share one query. */
 export const getStorefrontForOwner = cache(async (ownerId: string): Promise<Storefront | null> => {
   const supabase = await createSupabaseServerClient()
   const { data, error } = await supabase
     .from('storefronts')
-    .select(STOREFRONT_COLUMNS)
+    .select(STOREFRONT_OWNER_COLUMNS)
     .eq('owner_id', ownerId)
     .maybeSingle()
 

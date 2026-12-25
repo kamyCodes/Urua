@@ -5,6 +5,7 @@ import { Wordmark } from '@/components/Wordmark'
 export const metadata: Metadata = {
   title: 'You are offline',
   description: 'Reconnect to continue browsing Urua.',
+  robots: { index: false, follow: false },
 }
 
 export default function OfflinePage() {

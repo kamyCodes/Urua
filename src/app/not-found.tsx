@@ -5,6 +5,7 @@ import { Wordmark } from '@/components/Wordmark'
 export const metadata: Metadata = {
   title: 'Page not found',
   description: 'The page you were looking for does not exist.',
+  robots: { index: false, follow: false },
 }
 
 export default function NotFound() {

@@ -39,6 +39,9 @@ export const storefrontFieldsSchema = z.object({
     .trim()
     .min(12, 'Tell customers what you sell in a few words (at least 12 characters).')
     .max(160, 'Keep your bio to 160 characters or fewer.'),
+  serviceArea: z.string().trim().max(100, 'Keep your service area under 100 characters.'),
+  deliveryInfo: z.string().trim().max(280, 'Keep delivery details under 280 characters.'),
+  publicContactEmail: z.union([z.literal(''), z.string().trim().email('Enter a valid business email.')]),
   whatsapp: whatsappSchema,
   accent: z.enum(ACCENT_KEYS),
 })

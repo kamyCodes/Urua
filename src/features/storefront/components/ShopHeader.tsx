@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { MapPin, PackageCheck } from 'lucide-react'
 import { ShopAvatar } from '@/components/ShopAvatar'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { Badge } from '@/components/ui/badge'
@@ -70,6 +71,31 @@ export function ShopHeader({ shop, chatUrl }: ShopHeaderProps) {
             </TapToChat>
             <ShareShopButton shopName={shop.name} />
           </div>
+
+          {shop.serviceArea || shop.publicContactEmail || shop.deliveryInfo ? (
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+              {shop.serviceArea ? (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin aria-hidden="true" size={14} />
+                  {shop.serviceArea}
+                </span>
+              ) : null}
+              {shop.publicContactEmail ? (
+                <a
+                  href={`mailto:${shop.publicContactEmail}`}
+                  className="underline underline-offset-2"
+                >
+                  Email the shop
+                </a>
+              ) : null}
+              {shop.deliveryInfo ? (
+                <span className="inline-flex items-center gap-1">
+                  <PackageCheck aria-hidden="true" size={14} />
+                  Delivery or pickup details below
+                </span>
+              ) : null}
+            </div>
+          ) : null}
 
           <dl className="mt-8 grid max-w-lg grid-cols-3 divide-x divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
             <ShopFact label="Pieces" value={productCount > 0 ? String(productCount) : 'Soon'} />

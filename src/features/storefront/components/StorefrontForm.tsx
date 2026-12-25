@@ -22,6 +22,9 @@ interface StorefrontFormProps {
     name: string
     slug: string
     bio: string
+    serviceArea: string
+    deliveryInfo: string
+    publicContactEmail: string
     /** Normalised (+234 ...) or raw; the server accepts either and normalises. */
     whatsapp: string
     accent: AccentKey
@@ -37,6 +40,9 @@ const FIELD_ORDER: Array<{ key: keyof StorefrontFieldErrors; id: string }> = [
   { key: 'name', id: 'shop-name' },
   { key: 'slug', id: 'shop-slug' },
   { key: 'bio', id: 'shop-bio' },
+  { key: 'serviceArea', id: 'shop-service-area' },
+  { key: 'deliveryInfo', id: 'shop-delivery-info' },
+  { key: 'publicContactEmail', id: 'shop-contact-email' },
   { key: 'whatsapp', id: 'shop-whatsapp' },
 ]
 
@@ -64,6 +70,9 @@ export function StorefrontForm({ mode, userId, siteHost, initial }: StorefrontFo
   const [slug, setSlug] = useState(initial?.slug ?? '')
   const [slugTouched, setSlugTouched] = useState(mode === 'update')
   const [bio, setBio] = useState(initial?.bio ?? '')
+  const [serviceArea, setServiceArea] = useState(initial?.serviceArea ?? '')
+  const [deliveryInfo, setDeliveryInfo] = useState(initial?.deliveryInfo ?? '')
+  const [publicContactEmail, setPublicContactEmail] = useState(initial?.publicContactEmail ?? '')
   const [whatsapp, setWhatsapp] = useState(initial?.whatsapp ?? '')
   const [accent, setAccent] = useState<AccentKey>(initial?.accent ?? 'ink')
 
@@ -189,13 +198,25 @@ export function StorefrontForm({ mode, userId, siteHost, initial }: StorefrontFo
     event.preventDefault()
     setFormError(null)
 
-    const parsed = storefrontFieldsSchema.safeParse({ name, slug, bio, whatsapp, accent })
+    const parsed = storefrontFieldsSchema.safeParse({
+      name,
+      slug,
+      bio,
+      serviceArea,
+      deliveryInfo,
+      publicContactEmail,
+      whatsapp,
+      accent,
+    })
     if (!parsed.success) {
       const fieldErrors = parsed.error.flatten().fieldErrors
       const nextErrors: StorefrontFieldErrors = {
         name: firstError(fieldErrors.name),
         slug: firstError(fieldErrors.slug),
         bio: firstError(fieldErrors.bio),
+        serviceArea: firstError(fieldErrors.serviceArea),
+        deliveryInfo: firstError(fieldErrors.deliveryInfo),
+        publicContactEmail: firstError(fieldErrors.publicContactEmail),
         whatsapp: firstError(fieldErrors.whatsapp),
         accent: firstError(fieldErrors.accent),
       }
@@ -220,7 +241,17 @@ export function StorefrontForm({ mode, userId, siteHost, initial }: StorefrontFo
         }
         const logoPath = pickedLogo ? uploadedLogoPath : existingLogo.path
 
-        const result = await saveStorefrontAction({ name, slug, bio, whatsapp, accent, logoPath })
+        const result = await saveStorefrontAction({
+          name,
+          slug,
+          bio,
+          serviceArea,
+          deliveryInfo,
+          publicContactEmail,
+          whatsapp,
+          accent,
+          logoPath,
+        })
         if (!result.ok) {
           if (uploadedLogoPath) await removeStoragePaths([uploadedLogoPath])
           setErrors(result.fieldErrors ?? {})
@@ -414,6 +445,86 @@ export function StorefrontForm({ mode, userId, siteHost, initial }: StorefrontFo
             ) : (
               <p id="shop-whatsapp-hint" className="field-hint">
                 Nigerian mobile numbers only. We convert it to +234 for WhatsApp.
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="shop-service-area" className="field-label">
+              Where do you serve? <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <input
+              id="shop-service-area"
+              name="serviceArea"
+              value={serviceArea}
+              onChange={(event) => {
+                setServiceArea(event.target.value)
+                clearError('serviceArea')
+              }}
+              maxLength={100}
+              placeholder="e.g. Uyo and nearby areas"
+              aria-invalid={errors.serviceArea ? true : undefined}
+              aria-describedby={errors.serviceArea ? 'shop-service-area-error' : 'shop-service-area-hint'}
+              className="field-input"
+            />
+            {errors.serviceArea ? (
+              <p id="shop-service-area-error" className="field-error">{errors.serviceArea}</p>
+            ) : (
+              <p id="shop-service-area-hint" className="field-hint">Only share an area, not a private home address.</p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="shop-delivery-info" className="field-label">
+              Delivery or pickup details <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <textarea
+              id="shop-delivery-info"
+              name="deliveryInfo"
+              value={deliveryInfo}
+              onChange={(event) => {
+                setDeliveryInfo(event.target.value)
+                clearError('deliveryInfo')
+              }}
+              rows={3}
+              maxLength={280}
+              placeholder="Share delivery options, fees or pickup arrangements."
+              aria-invalid={errors.deliveryInfo ? true : undefined}
+              aria-describedby={errors.deliveryInfo ? 'shop-delivery-info-error' : 'shop-delivery-info-hint'}
+              className="field-input min-h-[92px]"
+            />
+            {errors.deliveryInfo ? (
+              <p id="shop-delivery-info-error" className="field-error">{errors.deliveryInfo}</p>
+            ) : (
+              <p id="shop-delivery-info-hint" className="field-hint">Keep prices and delivery terms up to date.</p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="shop-notification-email" className="field-label">
+              Public business email <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <input
+              id="shop-contact-email"
+              name="publicContactEmail"
+              type="email"
+              value={publicContactEmail}
+              onChange={(event) => {
+                setPublicContactEmail(event.target.value)
+                clearError('publicContactEmail')
+              }}
+              maxLength={254}
+              autoComplete="email"
+              placeholder="you@example.com"
+              aria-invalid={errors.publicContactEmail ? true : undefined}
+              aria-describedby={errors.publicContactEmail ? 'shop-contact-email-error' : 'shop-contact-email-hint'}
+              className="field-input"
+            />
+            {errors.publicContactEmail ? (
+              <p id="shop-contact-email-error" className="field-error">{errors.publicContactEmail}</p>
+            ) : (
+              <p id="shop-contact-email-hint" className="field-hint">
+                Shown on your public shop. If configured, we’ll also send new-chat alerts here.
               </p>
             )}
           </div>

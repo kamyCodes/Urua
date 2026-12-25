@@ -10,7 +10,7 @@ import type { AuthFieldErrors, AuthState } from '@/features/auth/types'
 import { firstError } from '@/lib/utils'
 import { signUpSchema } from '@/lib/validation/auth'
 
-export function SignUpForm() {
+export function SignUpForm({ intent = 'vendor', next = '' }: { intent?: 'vendor' | 'customer'; next?: string }) {
   const [state, setState] = useState<AuthState>({})
   const [clientErrors, setClientErrors] = useState<AuthFieldErrors>({})
   const [showPassword, setShowPassword] = useState(false)
@@ -58,6 +58,8 @@ export function SignUpForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+      <input type="hidden" name="intent" value={intent} />
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {state.error ? (
         <div
           role="alert"
@@ -131,8 +133,11 @@ export function SignUpForm() {
       </button>
 
       <p className="pt-1 text-center text-sm leading-relaxed text-muted">
-        Already have a shop?{' '}
-        <Link href="/login" className="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink">
+        Already have an account?{' '}
+        <Link
+          href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}
+          className="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+        >
           Log in
         </Link>
       </p>
