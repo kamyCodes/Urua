@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @theme {
   --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -440,4 +442,62 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * shadcn/ui tokens mapped onto the Urua palette. The app's own `--color-muted`
+ * (a text grey) is kept, so shadcn surfaces use `secondary` instead of `muted`.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-shop: var(--shop-accent);
+  --color-shop-soft: var(--shop-accent-soft);
+  --color-shop-foreground: var(--shop-on-accent);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.875rem;
+  --background: #f4f0e7;
+  --foreground: #191713;
+  --card: #fffdf8;
+  --card-foreground: #191713;
+  --popover: #fffdf8;
+  --popover-foreground: #191713;
+  --primary: #191713;
+  --primary-foreground: #fffdf8;
+  --secondary: #eae4d8;
+  --secondary-foreground: #191713;
+  --muted-foreground: #6b6458;
+  --accent: #eae4d8;
+  --accent-foreground: #191713;
+  --destructive: #b3261e;
+  --border: #e0d9cc;
+  --input: #c8bfae;
+  --ring: #191713;
+  --shop-accent: #1d1b18;
+  --shop-accent-soft: #efebe3;
+  --shop-on-accent: #fffdf8;
 }
