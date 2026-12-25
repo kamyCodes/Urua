@@ -6,6 +6,19 @@ import { ShopAvatar } from '@/components/ShopAvatar'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { PageViewTracker } from '@/features/events/components/PageViewTracker'
 import { TapToChat } from '@/features/events/components/TapToChat'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { Badge } from '@/components/ui/badge'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import { Button } from '@/components/ui/button'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
 import { ProductCard } from '@/features/storefront/components/ProductCard'
 import { ProductGallery } from '@/features/storefront/components/ProductGallery'
 import { ShopFooter, ShopTopBar } from '@/features/storefront/components/ShopChrome'
@@ -45,15 +58,22 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <ShopTopBar />
 
       <main id="main" className="mx-auto max-w-6xl px-5 pb-10 pt-3 sm:px-8 sm:pt-5">
-        <nav aria-label="Breadcrumb">
-          <Link
-            href={`/s/${shop.slug}`}
-            className="inline-flex min-h-12 items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink"
-          >
-            <ChevronLeft aria-hidden="true" size={17} />
-            <span className="max-w-[45vw] truncate">{shop.name}</span>
-          </Link>
-        </nav>
+        <Breadcrumb className="flex min-h-12 items-center">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href={`/s/${shop.slug}`} className="inline-flex items-center gap-1 font-semibold">
+                  <ChevronLeft aria-hidden="true" size={16} />
+                  <span className="max-w-[40vw] truncate">{shop.name}</span>
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage className="max-w-[40vw] truncate">{product.name}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
 
         <div className="mt-3 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-12">
           <ProductGallery
@@ -83,13 +103,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 {formatNaira(product.priceNaira)}
               </p>
               {product.inStock ? (
-                <span className="pill bg-success-soft text-success">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+                <Badge variant="outline" className="h-7 gap-1.5 border-transparent bg-success-soft px-3 text-success">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
                   In stock
-                </span>
+                </Badge>
               ) : (
-                <span className="pill bg-ink text-cream">Sold out</span>
+                <Badge className="h-7 px-3">Sold out</Badge>
               )}
+              {product.images.length > 1 ? (
+                <Badge variant="secondary" className="h-7 px-3">
+                  {product.images.length} photos
+                </Badge>
+              ) : null}
             </div>
 
             {product.description ? (
@@ -117,16 +142,39 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </p>
             </div>
 
-            <dl className="mt-7 hidden grid-cols-2 gap-4 border-t border-black/[0.08] pt-5 lg:grid">
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.13em] text-muted">Sold by</dt>
-                <dd className="mt-1.5 text-sm font-semibold">{shop.name}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.13em] text-muted">How to order</dt>
-                <dd className="mt-1.5 text-sm font-semibold">Chat on WhatsApp</dd>
-              </div>
-            </dl>
+            <Separator className="mt-7" />
+
+            <Accordion type="single" collapsible defaultValue="order">
+              <AccordionItem value="order">
+                <AccordionTrigger className="py-4 text-sm font-semibold">How to order</AccordionTrigger>
+                <AccordionContent className="leading-relaxed text-muted-foreground">
+                  Tap the WhatsApp button. Your message already names {product.name}, so {shop.name} can
+                  confirm availability, sizes and colours straight away.
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="payment">
+                <AccordionTrigger className="py-4 text-sm font-semibold">Payment &amp; delivery</AccordionTrigger>
+                <AccordionContent className="leading-relaxed text-muted-foreground">
+                  You pay {shop.name} directly and agree on delivery or pickup in the chat. Urua never takes
+                  payment.
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+
+            <Card size="sm" className="mt-6 bg-shop-soft ring-0">
+              <CardHeader className="grid-cols-[auto_1fr_auto] items-center gap-3 px-4">
+                <ShopAvatar name={shop.name} logoPath={shop.logoPath} accent={shop.accent} size="md" />
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <CardTitle className="truncate font-semibold">{shop.name}</CardTitle>
+                  <CardDescription className="truncate">
+                    {shop.bio || `${shop.products.length} pieces in the shop`}
+                  </CardDescription>
+                </div>
+                <Button asChild variant="outline" className="h-10 rounded-full bg-card px-4">
+                  <Link href={`/s/${shop.slug}`}>Visit shop</Link>
+                </Button>
+              </CardHeader>
+            </Card>
           </div>
         </div>
 

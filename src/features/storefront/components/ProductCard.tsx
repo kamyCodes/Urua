@@ -1,5 +1,6 @@
-import { ArrowUpRight, Package } from 'lucide-react'
+import { ArrowUpRight, Images, Package } from 'lucide-react'
 import Link from 'next/link'
+import { Badge } from '@/components/ui/badge'
 import { formatNaira } from '@/lib/format'
 import { responsiveImage } from '@/lib/supabase/storage'
 import type { Product } from '@/lib/types'
@@ -22,9 +23,9 @@ export function ProductCard({ product, slug, shopName, priority = false }: Produ
     <li>
       <Link
         href={`/s/${slug}/p/${product.id}`}
-        className="group block rounded-[24px] focus-visible:outline-offset-4"
+        className="group flex flex-col gap-3 rounded-3xl focus-visible:outline-offset-4"
       >
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-[var(--shop-accent-soft)] sm:rounded-[24px]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-shop-soft ring-1 ring-foreground/[0.06] transition-shadow duration-300 group-hover:shadow-card sm:rounded-3xl">
           {cover && image ? (
             <img
               src={image.sm}
@@ -42,37 +43,47 @@ export function ProductCard({ product, slug, shopName, priority = false }: Produ
               )}
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-muted/45">
-              <Package aria-hidden="true" size={28} />
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-shop/50">
+              <Package aria-hidden="true" size={30} />
+              <span className="text-xs font-semibold text-muted-foreground">Ask for photos</span>
             </div>
           )}
 
           {!product.inStock ? (
-            <span className="pill absolute left-3 top-3 bg-ink text-cream">Sold out</span>
+            <Badge className="absolute left-3 top-3 h-6 px-2.5 font-semibold">Sold out</Badge>
           ) : null}
 
-          {product.inStock && product.images.length > 1 ? (
-            <span className="pill absolute bottom-3 right-3 bg-cream/90 text-[11px] text-ink backdrop-blur-sm">
-              {product.images.length} photos
-            </span>
+          {product.images.length > 1 ? (
+            <Badge
+              variant="outline"
+              className="absolute bottom-3 left-3 h-6 border-transparent bg-card/90 px-2.5 font-semibold backdrop-blur-sm"
+            >
+              <Images data-icon="inline-start" aria-hidden="true" />
+              {product.images.length}
+              <span className="sr-only">photos</span>
+            </Badge>
           ) : null}
-        </div>
 
-        <div className="mt-3 flex items-start justify-between gap-3 px-0.5">
-          <div className="min-w-0">
-            <h3 className="break-words text-sm font-semibold leading-snug tracking-[-0.02em] sm:text-base">
-              {product.name}
-            </h3>
-            <p className="mt-1 text-sm font-semibold tabular-nums text-ink/75 sm:text-[15px]">
-              {formatNaira(product.priceNaira)}
-            </p>
-          </div>
           <span
             aria-hidden="true"
-            className="mt-0.5 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/10 bg-cream text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:flex"
+            className="absolute bottom-3 right-3 hidden size-9 translate-y-1 items-center justify-center rounded-full bg-shop text-shop-foreground opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:flex"
           >
-            <ArrowUpRight size={15} />
+            <ArrowUpRight size={16} />
           </span>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-1 px-0.5">
+          <h3 className="break-words text-sm font-semibold leading-snug tracking-[-0.02em] sm:text-base">
+            {product.name}
+          </h3>
+          <p
+            className={cn(
+              'text-sm font-semibold tabular-nums sm:text-[15px]',
+              product.inStock ? 'text-foreground/75' : 'text-muted-foreground line-through',
+            )}
+          >
+            {formatNaira(product.priceNaira)}
+          </p>
         </div>
       </Link>
     </li>
