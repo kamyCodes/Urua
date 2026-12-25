@@ -1,0 +1,185 @@
+import type { Metadata } from 'next'
+import { ChevronLeft } from 'lucide-react'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { ShopAvatar } from '@/components/ShopAvatar'
+import { WhatsAppIcon } from '@/components/WhatsAppIcon'
+import { PageViewTracker } from '@/features/events/components/PageViewTracker'
+import { TapToChat } from '@/features/events/components/TapToChat'
+import { ProductCard } from '@/features/storefront/components/ProductCard'
+import { ProductGallery } from '@/features/storefront/components/ProductGallery'
+import { ShopFooter, ShopTopBar } from '@/features/storefront/components/ShopChrome'
+import { buildProductMetadata } from '@/features/storefront/metadata'
+import { getPublicStorefrontBySlug } from '@/lib/data/storefronts'
+import { formatNaira } from '@/lib/format'
+import { accentCssVars } from '@/lib/palette'
+import { buildWhatsAppUrl, productEnquiryMessage } from '@/lib/whatsapp'
+
+interface ProductPageProps {
+  params: Promise<{ slug: string; productId: string }>
+}
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug, productId } = await params
+  const shop = await getPublicStorefrontBySlug(slug)
+  if (!shop) return { title: 'Shop not found', robots: { index: false, follow: false } }
+  const product = shop.products.find((item) => item.id === productId)
+  if (!product) return { title: 'Product not found', robots: { index: false, follow: false } }
+  return buildProductMetadata(shop, product.id, product.name, product.description)
+}
+
+export default async function ProductPage({ params }: ProductPageProps) {
+  const { slug, productId } = await params
+  const shop = await getPublicStorefrontBySlug(slug)
+  if (!shop) notFound()
+
+  const product = shop.products.find((item) => item.id === productId)
+  if (!product) notFound()
+
+  const chatUrl = buildWhatsAppUrl(shop.whatsappNumber, productEnquiryMessage(product.name))
+  const more = shop.products.filter((item) => item.id !== product.id).slice(0, 4)
+
+  return (
+    <div className="min-h-dvh bg-cream text-ink" style={accentCssVars(shop.accent)}>
+      <PageViewTracker slug={shop.slug} productId={product.id} />
+      <ShopTopBar />
+
+      <main id="main" className="mx-auto max-w-6xl px-5 pb-10 pt-3 sm:px-8 sm:pt-5">
+        <nav aria-label="Breadcrumb">
+          <Link
+            href={`/s/${shop.slug}`}
+            className="inline-flex min-h-12 items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink"
+          >
+            <ChevronLeft aria-hidden="true" size={17} />
+            <span className="max-w-[45vw] truncate">{shop.name}</span>
+          </Link>
+        </nav>
+
+        <div className="mt-3 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-12">
+          <ProductGallery
+            images={product.images}
+            productName={product.name}
+            shopName={shop.name}
+            soldOut={!product.inStock}
+          />
+
+          <div className="lg:sticky lg:top-8">
+            <div className="flex items-center gap-3">
+              <ShopAvatar name={shop.name} logoPath={shop.logoPath} accent={shop.accent} size="sm" />
+              <Link
+                href={`/s/${shop.slug}`}
+                className="inline-flex min-h-12 items-center text-sm font-semibold underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                Visit {shop.name}
+              </Link>
+            </div>
+
+            <h1 className="display mt-3 break-words text-[2.2rem] leading-[1.02] sm:text-[2.75rem]">
+              {product.name}
+            </h1>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <p className="text-2xl font-semibold tracking-[-0.03em] tabular-nums sm:text-[1.75rem]">
+                {formatNaira(product.priceNaira)}
+              </p>
+              {product.inStock ? (
+                <span className="pill bg-success-soft text-success">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+                  In stock
+                </span>
+              ) : (
+                <span className="pill bg-ink text-cream">Sold out</span>
+              )}
+            </div>
+
+            {product.description ? (
+              <p className="mt-5 whitespace-pre-line break-words text-base leading-relaxed text-ink/70">
+                {product.description}
+              </p>
+            ) : (
+              <p className="mt-5 text-base leading-relaxed text-muted">
+                Message {shop.name} on WhatsApp for details, sizes or availability.
+              </p>
+            )}
+
+            <div className="mt-7 hidden lg:block">
+              <TapToChat
+                href={chatUrl}
+                slug={shop.slug}
+                productId={product.id}
+                className="shop-cta flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-6 text-base font-semibold"
+              >
+                <WhatsAppIcon size={21} />
+                {product.inStock ? 'Ask about this on WhatsApp' : 'Ask if it is back on WhatsApp'}
+              </TapToChat>
+              <p className="mt-3 text-center text-xs leading-relaxed text-muted">
+                You&apos;ll chat directly with {shop.name} on WhatsApp. No payment is taken on Urua.
+              </p>
+            </div>
+
+            <dl className="mt-7 hidden grid-cols-2 gap-4 border-t border-black/[0.08] pt-5 lg:grid">
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.13em] text-muted">Sold by</dt>
+                <dd className="mt-1.5 text-sm font-semibold">{shop.name}</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.13em] text-muted">How to order</dt>
+                <dd className="mt-1.5 text-sm font-semibold">Chat on WhatsApp</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        {more.length > 0 ? (
+          <section aria-labelledby="more-title" className="mt-14 border-t border-black/[0.08] pt-8">
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="more-title" className="display text-[1.8rem] sm:text-[2.1rem]">
+                More from {shop.name}
+              </h2>
+              <Link
+                href={`/s/${shop.slug}`}
+                className="inline-flex min-h-12 shrink-0 items-center text-sm font-semibold underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                See all
+              </Link>
+            </div>
+            <ul className="mt-5 grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
+              {more.map((item) => (
+                <ProductCard key={item.id} product={item} slug={shop.slug} shopName={shop.name} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </main>
+
+      <ShopFooter />
+
+      <div aria-hidden="true" className="h-28" />
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6">
+        <div className="pointer-events-auto mx-auto flex max-w-2xl items-center gap-3 rounded-[28px] border border-black/10 bg-cream/95 p-2 shadow-float backdrop-blur-md sm:rounded-full">
+          <div className="hidden min-w-0 flex-1 pl-4 sm:block">
+            <p className="truncate text-sm font-semibold">{product.name}</p>
+            <p className="mt-0.5 text-xs font-semibold tabular-nums text-ink/60">
+              {product.inStock ? formatNaira(product.priceNaira) : 'Sold out — ask when it returns'}
+            </p>
+          </div>
+          <TapToChat
+            href={chatUrl}
+            slug={shop.slug}
+            productId={product.id}
+            className="shop-cta inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold sm:flex-none"
+          >
+            <WhatsAppIcon size={18} />
+            <span className="sm:hidden">
+              {product.inStock ? 'Ask about this on WhatsApp' : 'Ask about restock'}
+            </span>
+            <span className="hidden sm:inline">
+              {product.inStock ? 'Ask on WhatsApp' : 'Ask about restock'}
+            </span>
+          </TapToChat>
+        </div>
+      </div>
+    </div>
+  )
+}

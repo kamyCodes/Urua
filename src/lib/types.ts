@@ -1,0 +1,64 @@
+import type { AccentKey } from '@/lib/palette'
+
+export interface Storefront {
+  id: string
+  name: string
+  slug: string
+  bio: string
+  whatsappNumber: string
+  logoPath: string | null
+  accent: AccentKey
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProductImage {
+  id: string
+  pathSm: string
+  pathMd: string
+  pathLg: string
+  width: number
+  height: number
+  position: number
+}
+
+export interface Product {
+  id: string
+  storefrontId: string
+  name: string
+  description: string
+  priceNaira: number
+  inStock: boolean
+  isVisible: boolean
+  position: number
+  createdAt: string
+  images: ProductImage[]
+}
+
+/** A storefront as customers see it: visible products only, in vendor order. */
+export interface PublicStorefront extends Storefront {
+  /** Latest update across the storefront and its products. Used to bust link-preview caches. */
+  contentUpdatedAt: string
+  products: Product[]
+}
+
+export interface DailyViews {
+  /** Calendar day in Lagos, formatted YYYY-MM-DD. */
+  date: string
+  views: number
+}
+
+export interface ProductTap {
+  productId: string
+  productName: string
+  taps: number
+}
+
+export interface Analytics {
+  totalViews: number
+  totalTaps: number
+  viewsLast7Days: DailyViews[]
+  tapsByProduct: ProductTap[]
+}
+
+export type EventType = 'storefront_view' | 'product_view' | 'whatsapp_tap'
