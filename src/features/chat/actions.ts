@@ -9,6 +9,19 @@ import { sendChatNotification } from '@/lib/email/resend'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import type { ChatActionState } from './types'
 
+function isVendorNotificationTarget(
+  value: unknown,
+): value is { shop_name: string; recipient_email: string | null } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'shop_name' in value &&
+    typeof value.shop_name === 'string' &&
+    'recipient_email' in value &&
+    (typeof value.recipient_email === 'string' || value.recipient_email === null)
+  )
+}
+
 const startThreadSchema = z.object({
   slug: z.string().min(3).max(32).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   productId: z.string().uuid().optional().or(z.literal('')),
@@ -127,6 +140,9 @@ export async function startChatAction(
   if (notificationTargetError) {
     console.error('[chat] vendor notification preference lookup failed:', notificationTargetError.message)
     notificationWarning = true
+  } else if (notificationTarget && !isVendorNotificationTarget(notificationTarget)) {
+    console.error('[chat] vendor notification target returned an invalid response')
+    notificationWarning = true
   } else if (notificationTarget?.recipient_email) {
     notificationWarning = !(await sendChatNotification({
       to: notificationTarget.recipient_email,
@@ -187,6 +203,9 @@ export async function sendChatMessageAction(
       .maybeSingle()
     if (targetError) {
       console.error('[chat] vendor notification preference lookup failed:', targetError.message)
+      warning = 'Your message was sent, but the shop email alert could not be checked.'
+    } else if (notificationTarget && !isVendorNotificationTarget(notificationTarget)) {
+      console.error('[chat] vendor notification target returned an invalid response')
       warning = 'Your message was sent, but the shop email alert could not be checked.'
     } else if (notificationTarget?.recipient_email) {
       const emailSent = await sendChatNotification({
