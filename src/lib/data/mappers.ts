@@ -1,4 +1,5 @@
 import { getAccent } from '@/lib/palette'
+import type { MarketplaceCategory } from '@/lib/marketplace'
 import type { Product, ProductImage, Storefront } from '@/lib/types'
 
 export const STOREFRONT_COLUMNS =
@@ -6,7 +7,7 @@ export const STOREFRONT_COLUMNS =
 export const STOREFRONT_OWNER_COLUMNS = STOREFRONT_COLUMNS
 
 export const PRODUCT_COLUMNS =
-  'id, storefront_id, name, description, price_naira, in_stock, is_visible, position, created_at, updated_at'
+  'id, storefront_id, name, description, category, price_naira, in_stock, is_visible, position, created_at, updated_at'
 
 export const PRODUCT_IMAGE_COLUMNS = 'id, product_id, path_sm, path_md, path_lg, width, height, position'
 
@@ -30,6 +31,7 @@ export interface ProductRow {
   storefront_id: string
   name: string
   description: string
+  category: MarketplaceCategory
   price_naira: number
   in_stock: boolean
   is_visible: boolean
@@ -72,6 +74,7 @@ export function mapProductRow(row: ProductRow, images: ProductImage[] = []): Pro
     storefrontId: row.storefront_id,
     name: row.name,
     description: row.description ?? '',
+    category: row.category ?? 'other',
     priceNaira: row.price_naira,
     inStock: row.in_stock,
     isVisible: row.is_visible,

@@ -27,8 +27,8 @@ export function recordEvent(input: EventInput & { dedupeKey?: string }): void {
         productId: input.productId ?? null,
       }),
       keepalive: true,
-      // Cookies are not needed and not sent to third parties; this stays first-party.
-      credentials: 'omit',
+      // Only the same-origin event endpoint needs the session to exclude shop owners' views.
+      credentials: 'same-origin',
     }).catch(() => {
       // Analytics failures must never affect the shopping experience.
     })

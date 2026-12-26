@@ -2,6 +2,7 @@ import { ArrowUpRight, Images, Package } from 'lucide-react'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 import { formatNaira } from '@/lib/format'
+import { marketplaceCategoryLabel } from '@/lib/marketplace'
 import { responsiveImage } from '@/lib/supabase/storage'
 import type { Product } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -12,10 +13,17 @@ interface ProductCardProps {
   shopName: string
   /** First row of the grid loads eagerly for a faster first screen. */
   priority?: boolean
+  showMarketplaceDetails?: boolean
 }
 
 /** Storefront product tile. Uses plain img with srcset from the pre-generated sizes. */
-export function ProductCard({ product, slug, shopName, priority = false }: ProductCardProps) {
+export function ProductCard({
+  product,
+  slug,
+  shopName,
+  priority = false,
+  showMarketplaceDetails = false,
+}: ProductCardProps) {
   const cover = product.images[0]
   const image = cover ? responsiveImage(cover) : null
 
@@ -84,6 +92,11 @@ export function ProductCard({ product, slug, shopName, priority = false }: Produ
           >
             {formatNaira(product.priceNaira)}
           </p>
+          {showMarketplaceDetails ? (
+            <p className="truncate text-xs font-medium text-muted-foreground">
+              {marketplaceCategoryLabel(product.category)} · {shopName}
+            </p>
+          ) : null}
         </div>
       </Link>
     </li>

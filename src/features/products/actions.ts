@@ -46,6 +46,7 @@ function refreshStorefront(slug: string) {
   revalidatePath('/dashboard')
   revalidatePath('/dashboard/products')
   revalidatePath('/dashboard/share')
+  revalidatePath('/marketplace')
 }
 
 /**
@@ -70,6 +71,7 @@ export async function saveProductAction(input: unknown): Promise<SaveProductResu
         ok: false,
         fieldErrors: {
           name: firstError(errors.name),
+          category: firstError(errors.category),
           price: firstError(errors.price),
           description: firstError(errors.description),
           inStock: firstError(errors.inStock),
@@ -125,13 +127,14 @@ export async function saveProductAction(input: unknown): Promise<SaveProductResu
       oldPaths = (oldImageRows ?? []).flatMap((row) => [row.path_sm, row.path_md, row.path_lg])
     }
 
-    const { data: savedId, error: saveError } = await supabase.rpc('save_product', {
+    const { data: savedId, error: saveError } = await supabase.rpc('save_product_with_category', {
       p_product_id: productId,
       p_storefront_id: productId ? null : shop.id,
       p_name: data.name,
       p_description: data.description,
       p_price_naira: data.price,
       p_in_stock: data.inStock,
+      p_category: data.category,
       p_images: data.images,
     })
 

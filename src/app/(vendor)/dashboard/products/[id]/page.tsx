@@ -52,6 +52,7 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
           productId={product.id}
           initial={{
             name: product.name,
+            category: product.category,
             price: product.priceNaira,
             description: product.description,
             inStock: product.inStock,

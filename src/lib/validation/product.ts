@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MARKETPLACE_CATEGORY_VALUES } from '@/lib/marketplace'
 
 export const PRODUCT_NAME_MAX = 80
 export const PRODUCT_DESCRIPTION_MAX = 280
@@ -37,6 +38,9 @@ export const productFieldsSchema = z.object({
     .string()
     .trim()
     .max(PRODUCT_DESCRIPTION_MAX, `Keep the description to ${PRODUCT_DESCRIPTION_MAX} characters or fewer.`),
+  category: z.enum(MARKETPLACE_CATEGORY_VALUES, {
+    errorMap: () => ({ message: 'Choose a product category.' }),
+  }),
   inStock: z.boolean(),
 })
 

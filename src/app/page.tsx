@@ -279,6 +279,12 @@ export default function LandingPage() {
           <Wordmark />
 
           <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+            <Link
+              href="/marketplace"
+              className="inline-flex min-h-12 items-center text-sm font-medium text-muted transition-colors hover:text-ink"
+            >
+              Marketplace
+            </Link>
             <a
               href="#how-it-works"
               className="inline-flex min-h-12 items-center text-sm font-medium text-muted transition-colors hover:text-ink"
@@ -342,6 +348,9 @@ export default function LandingPage() {
                 <Link href="/signup" className="btn btn-primary w-full px-6 text-base min-[440px]:w-auto">
                   Open your shop — it&rsquo;s free
                   <ArrowRight aria-hidden="true" size={18} />
+                </Link>
+                <Link href="/marketplace" className="btn btn-outline w-full px-6 text-base min-[440px]:w-auto">
+                  Browse marketplace
                 </Link>
                 <a href="#how-it-works" className="btn btn-outline w-full px-6 text-base min-[440px]:w-auto">
                   See how it works

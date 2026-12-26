@@ -13,16 +13,19 @@ export function ShopTopBar() {
           <span className="text-xl font-bold leading-none tracking-[-0.065em]">urua</span>
           <span aria-hidden="true" className="mb-0.5 h-1.5 w-1.5 rounded-full bg-[var(--shop-accent)]" />
         </Link>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted sm:text-[11px]">
-          Shop on WhatsApp
-        </span>
+        <Link
+          href="/marketplace"
+          className="inline-flex min-h-12 items-center text-[10px] font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink sm:text-[11px]"
+        >
+          Marketplace
+        </Link>
       </div>
     </div>
   )
 }
 
 /** Small footer that turns happy customers into future vendors. */
-export function ShopFooter({ slug }: { slug: string }) {
+export function ShopFooter({ slug }: { slug?: string }) {
   return (
     <footer className="border-t border-black/[0.07] bg-cream">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
@@ -33,11 +36,19 @@ export function ShopFooter({ slug }: { slug: string }) {
           <p className="mt-0.5 text-xs text-muted">One link. Open long after your Status is gone.</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          {slug ? (
+            <Link
+              href={`/report?slug=${encodeURIComponent(slug)}`}
+              className="inline-flex min-h-12 items-center text-xs font-medium text-muted underline underline-offset-4"
+            >
+              Report this shop
+            </Link>
+          ) : null}
           <Link
-            href={`/report?slug=${encodeURIComponent(slug)}`}
+            href="/marketplace"
             className="inline-flex min-h-12 items-center text-xs font-medium text-muted underline underline-offset-4"
           >
-            Report this shop
+            Marketplace
           </Link>
           <Link
             href="/policies"

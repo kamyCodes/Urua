@@ -15,6 +15,11 @@ import { removeStoragePaths, uploadProductImage } from '@/features/images/upload
 import { saveProductAction } from '@/features/products/actions'
 import type { ProductFieldErrors } from '@/features/products/types'
 import { formatNaira, formatPriceInput, parsePriceInput } from '@/lib/format'
+import {
+  isMarketplaceCategory,
+  MARKETPLACE_CATEGORIES,
+  type MarketplaceCategory,
+} from '@/lib/marketplace'
 import { responsiveImage } from '@/lib/supabase/storage'
 import type { ProductImage } from '@/lib/types'
 import { cn, firstError } from '@/lib/utils'
@@ -48,6 +53,7 @@ interface ProductFormProps {
   productId?: string
   initial?: {
     name: string
+    category: MarketplaceCategory
     price: number
     description: string
     inStock: boolean
@@ -75,6 +81,7 @@ function toExistingFormImage(image: ProductImage): ExistingFormImage {
 function focusFirstError(errors: ProductFieldErrors) {
   const order: Array<[keyof ProductFieldErrors, string]> = [
     ['name', 'product-name'],
+    ['category', 'product-category'],
     ['price', 'product-price'],
     ['description', 'product-desc'],
     ['images', 'product-images-error'],
@@ -90,6 +97,7 @@ export function ProductForm({ mode, userId, productId, initial }: ProductFormPro
   const objectUrlsRef = useRef<Set<string>>(new Set())
 
   const [name, setName] = useState(initial?.name ?? '')
+  const [category, setCategory] = useState<MarketplaceCategory | ''>(initial?.category ?? '')
   const [price, setPrice] = useState(initial ? formatPriceInput(String(initial.price)) : '')
   const [description, setDescription] = useState(initial?.description ?? '')
   const [inStock, setInStock] = useState(initial?.inStock ?? true)
@@ -204,12 +212,13 @@ export function ProductForm({ mode, userId, productId, initial }: ProductFormPro
 
     setFormError(null)
 
-    const parsed = productFieldsSchema.safeParse({ name, price, description, inStock })
+    const parsed = productFieldsSchema.safeParse({ name, category, price, description, inStock })
     const nextErrors: ProductFieldErrors = {}
 
     if (!parsed.success) {
       const fieldErrors = parsed.error.flatten().fieldErrors
       nextErrors.name = firstError(fieldErrors.name)
+      nextErrors.category = firstError(fieldErrors.category)
       nextErrors.price = firstError(fieldErrors.price)
       nextErrors.description = firstError(fieldErrors.description)
     }
@@ -261,6 +270,7 @@ export function ProductForm({ mode, userId, productId, initial }: ProductFormPro
         const result = await saveProductAction({
           productId: mode === 'update' ? (productId ?? null) : null,
           name: fields.name,
+          category: fields.category,
           price: fields.price,
           description: fields.description,
           inStock: fields.inStock,
@@ -484,6 +494,43 @@ export function ProductForm({ mode, userId, productId, initial }: ProductFormPro
                 {errors.name}
               </p>
             ) : null}
+          </div>
+
+          <div>
+            <label htmlFor="product-category" className="field-label">
+              Category
+            </label>
+            <select
+              id="product-category"
+              name="category"
+              value={category}
+              required
+              onChange={(event) => {
+                if (isMarketplaceCategory(event.target.value)) setCategory(event.target.value)
+                clearError('category')
+              }}
+              aria-invalid={errors.category ? true : undefined}
+              aria-describedby={errors.category ? 'product-category-error' : 'product-category-hint'}
+              className="field-input"
+            >
+              <option value="" disabled>
+                Choose a category
+              </option>
+              {MARKETPLACE_CATEGORIES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            {errors.category ? (
+              <p id="product-category-error" className="field-error">
+                {errors.category}
+              </p>
+            ) : (
+              <p id="product-category-hint" className="field-hint">
+                This helps shoppers find your product in the marketplace.
+              </p>
+            )}
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">

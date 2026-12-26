@@ -1,4 +1,5 @@
 import type { AccentKey } from '@/lib/palette'
+import type { MarketplaceCategory } from '@/lib/marketplace'
 
 export interface Storefront {
   id: string
@@ -30,6 +31,7 @@ export interface Product {
   storefrontId: string
   name: string
   description: string
+  category: MarketplaceCategory
   priceNaira: number
   inStock: boolean
   isVisible: boolean

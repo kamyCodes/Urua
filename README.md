@@ -10,7 +10,8 @@ Built for accessory sellers in Uyo first. Web only, mobile first, light on small
 - **Vendor accounts** with email and password (Supabase Auth).
 - **Storefront setup**: shop name, unique URL-safe slug, short bio, Nigerian WhatsApp number, optional logo and one of six accent colours.
 - **Product management**: add, edit, reorder, hide, delete, switch in stock or sold out, and manage up to six photos per product.
-- **Dashboard**: total shop views, views for the last seven days (one simple chart), and WhatsApp taps per product.
+- **Dashboard**: total shop views, views for the last seven days (one simple chart), and WhatsApp taps per product. A signed-in owner’s own shop and product page views are excluded.
+- **Marketplace**: searchable, paginated product and shop discovery with categories, service-area filters, and sorting. Vendors select a category for each product.
 - **In-app customer chat** with read/unread inbox indicators, product-context conversations, and optional email alerts.
 - **Storefront trust details**: public service area, delivery or pickup notes, optional public business email, and a customer reporting path.
 - **Public storefront and product pages**, server rendered, with a sticky WhatsApp button and prefilled messages.
@@ -42,6 +43,7 @@ src/
     auth/callback                 Email confirmation callback (code and token_hash flows)
     (vendor)/onboarding           Create a shop
     (vendor)/dashboard            Overview, products, storefront settings, messages and share link
+    marketplace                   Public product and shop discovery
       messages                    Vendor chat inbox
     messages                      Customer conversations
     s/[slug]                      Public storefront
@@ -49,10 +51,10 @@ src/
     s/[slug]/opengraph-image      Generated 1200×630 preview image (route handler)
     api/events                    Anonymous event capture endpoint
     manifest.ts, offline/         PWA manifest and offline page
-  features/                       Feature folders (UI, server actions, types) for auth, storefront, products, dashboard, events, images, share
+  features/                       Feature folders (UI, server actions, types) for auth, marketplace, storefront, products, dashboard, events, images, share
   lib/                            Data access, validation, Supabase clients, palette, phone, WhatsApp, formatting helpers
   middleware.ts                   Auth cookie refresh, only on vendor and auth routes
-supabase/migrations/              Six SQL migrations (run in order)
+supabase/migrations/              Seven SQL migrations (run in order)
 public/sw.js                      Service worker
 scripts/generate-icons.mjs        Generates PWA icons from the brand mark
 public/images/                    Landing page photos + CREDITS.md
@@ -79,10 +81,11 @@ npm install
    | 2 | `20261225000200_rls.sql` | Row Level Security policies and table/column grants |
    | 3 | `20261225000300_functions.sql` | `save_product`, `get_storefront_analytics`, `record_storefront_event` |
    | 4 | `20261225000400_storage.sql` | Public `storefronts` bucket (2 MB limit) and storage policies |
-      | 5 | `20261225000500_chat.sql` | Authenticated customer/vendor threads, messages, RLS and realtime |
-      | 6 | `20261225000600_customer_chat_quality.sql` | Read states, service and delivery details, public contact email, and reports |
+   | 5 | `20261225000500_chat.sql` | Authenticated customer/vendor threads, messages, RLS and realtime |
+   | 6 | `20261225000600_customer_chat_quality.sql` | Read states, service and delivery details, public contact email, and reports |
+   | 7 | `20261226000100_marketplace.sql` | Product categories and public marketplace search functions |
 
-   Migration 4 creates the storage bucket and its policies automatically. Migration 5–6 enable chat and customer trust features. If you prefer the Supabase CLI, link the project and run `supabase db push`.
+   Migration 4 creates the storage bucket and its policies automatically. Migration 5–6 enable chat and customer trust features. Migration 7 adds marketplace categories and discovery. If you prefer the Supabase CLI, link the project and run `supabase db push`.
 
 ### 3. Configure Auth URLs and the email template
 
@@ -296,9 +299,9 @@ npm run build
 Status of this version:
 
 - **Passed here:** `tsc --noEmit` and `next build`, both without env and with the workspace `.env` (all vendor routes dynamic, marketing and offline pages static).
-- **Passed in PGlite (Postgres in WASM):** the original four migrations applied, plus 44 checks covering the original schema, RLS, RPC permissions, storage policies and analytics. The new chat and customer-quality migrations have not been run in that harness yet; this is not a replacement for testing against your real Supabase project.
+- **Passed in PGlite (Postgres in WASM):** the original four migrations applied, plus 44 checks covering the original schema, RLS, RPC permissions, storage policies and analytics. The chat, customer-quality, and marketplace migrations have not been run in that harness; this is not a replacement for testing against your real Supabase project.
 - **Checked in the browser preview:** landing page (desktop and narrow mobile viewport), setup page when Supabase is not configured, a public storefront and a product page against a temporary local REST mock. The generated preview image was downloaded and viewed (1200×630 PNG); the Open Graph and Twitter tags and the prefilled `wa.me` links were checked in the rendered HTML. The event endpoint returned 202 for a valid event and 400 for an invalid one.
-- **Remote database status:** migration application has not been verified for the current six-file migration set. Check the Supabase project named by `NEXT_PUBLIC_SUPABASE_URL` and run any missing migrations in order before testing shop pages, chat, or reports.
+- **Remote database status:** migration application has not been verified for the current seven-file migration set. Check the Supabase project named by `NEXT_PUBLIC_SUPABASE_URL` and run any missing migrations in order before testing shop pages, chat, reports, or marketplace category edits.
 - **Not run here:** real Supabase sign-up, email delivery, onboarding form submission, browser photo compression and upload to Storage, the authenticated dashboard with live data, PWA installation on a phone, and deployment to Vercel. The temporary test harness and mock were removed.
 
 ## Landing page photos

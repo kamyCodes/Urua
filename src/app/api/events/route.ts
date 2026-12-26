@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
-import { createSupabasePublicClient } from '@/lib/supabase/server'
+import { createSupabasePublicClient, createSupabaseServerClient } from '@/lib/supabase/server'
 import { eventInputSchema } from '@/lib/validation/events'
 
 export const runtime = 'nodejs'
@@ -65,6 +65,31 @@ export async function POST(request: NextRequest) {
   if (!isSupabaseConfigured()) return noContent()
 
   try {
+    if (parsed.data.type !== 'whatsapp_tap') {
+      const sessionClient = await createSupabaseServerClient()
+      const { data: userData, error: authError } = await sessionClient.auth.getUser()
+
+      if (authError && authError.name !== 'AuthSessionMissingError') {
+        console.error('[events] visitor session lookup failed:', authError.message)
+        return NextResponse.json({ ok: false }, { status: 503 })
+      }
+
+      if (userData.user) {
+        const { data: ownStorefront, error: storefrontError } = await sessionClient
+          .from('storefronts')
+          .select('id')
+          .eq('slug', parsed.data.slug)
+          .eq('owner_id', userData.user.id)
+          .maybeSingle()
+
+        if (storefrontError) {
+          console.error('[events] storefront owner lookup failed:', storefrontError.message)
+          return NextResponse.json({ ok: false }, { status: 503 })
+        }
+        if (ownStorefront) return noContent()
+      }
+    }
+
     const supabase = createSupabasePublicClient()
     const { data, error } = await supabase.rpc('record_storefront_event', {
       p_slug: parsed.data.slug,

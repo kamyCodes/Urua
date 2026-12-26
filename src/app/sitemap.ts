@@ -13,6 +13,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 1,
     },
+    {
+      url: `${siteUrl}/marketplace`,
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
     ...entries.flatMap((entry) => [
       {
         url: `${siteUrl}/s/${entry.slug}`,

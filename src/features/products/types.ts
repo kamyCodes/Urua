@@ -1,5 +1,6 @@
 export interface ProductFieldErrors {
   name?: string
+  category?: string
   price?: string
   description?: string
   inStock?: string
