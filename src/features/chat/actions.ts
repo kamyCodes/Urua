@@ -143,7 +143,7 @@ export async function startChatAction(
   } else if (notificationTarget && !isVendorNotificationTarget(notificationTarget)) {
     console.error('[chat] vendor notification target returned an invalid response')
     notificationWarning = true
-  } else if (notificationTarget?.recipient_email) {
+  } else if (isVendorNotificationTarget(notificationTarget) && notificationTarget.recipient_email) {
     notificationWarning = !(await sendChatNotification({
       to: notificationTarget.recipient_email,
       recipient: 'vendor',
@@ -207,7 +207,7 @@ export async function sendChatMessageAction(
     } else if (notificationTarget && !isVendorNotificationTarget(notificationTarget)) {
       console.error('[chat] vendor notification target returned an invalid response')
       warning = 'Your message was sent, but the shop email alert could not be checked.'
-    } else if (notificationTarget?.recipient_email) {
+    } else if (isVendorNotificationTarget(notificationTarget) && notificationTarget.recipient_email) {
       const emailSent = await sendChatNotification({
         to: notificationTarget.recipient_email,
         recipient: 'vendor',
