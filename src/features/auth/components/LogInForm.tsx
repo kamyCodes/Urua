@@ -116,12 +116,12 @@ export function LogInForm({ next }: { next: string }) {
       <p className="pt-1 text-center text-sm text-muted">
         New to Urua?{' '}
         <Link
-          href={next.startsWith('/messages')
-            ? `/signup?kind=customer&next=${encodeURIComponent(next)}`
-            : '/signup'}
+          href={`${next.startsWith('/messages') ? '/signup?kind=customer' : '/signup'}${next ? `${next.startsWith('/messages') ? '&' : '?'}next=${encodeURIComponent(next)}` : ''}`}
           className="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
         >
-          {next.startsWith('/messages') ? 'Create a customer account' : 'Create a free shop'}
+          {next.startsWith('/messages') || next.startsWith('/marketplace')
+            ? 'Create a customer account'
+            : 'Get started'}
         </Link>
       </p>
     </form>

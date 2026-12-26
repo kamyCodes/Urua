@@ -172,7 +172,7 @@ export default async function SharePage() {
 
           <div className="mt-3 rounded-[28px] bg-[#e6eee0] p-3 shadow-card">
             <div className="ml-auto max-w-[300px] rounded-[20px] rounded-tr-[6px] bg-[#d9fdd3] p-2 shadow-sm">
-              <div className="overflow-hidden rounded-[14px] bg-white/75">
+              <div className="overflow-hidden rounded-[14px] bg-cream/75">
                 <div
                   className="relative aspect-[1.91/1] w-full overflow-hidden"
                   style={{ backgroundColor: palette.soft }}

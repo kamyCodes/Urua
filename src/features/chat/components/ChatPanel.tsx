@@ -180,7 +180,7 @@ export function ChatPanel({
               <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                 <div
                   className={`max-w-[82%] rounded-[20px] px-4 py-3 text-sm leading-relaxed ${
-                    mine ? 'rounded-br-md bg-ink text-cream' : 'rounded-bl-md border border-line bg-paper text-ink'
+                    mine ? 'brand-dark-surface rounded-br-md bg-ink text-cream' : 'rounded-bl-md border border-line bg-paper text-ink'
                   }`}
                 >
                   {message.body}
@@ -202,7 +202,7 @@ export function ChatPanel({
             placeholder="Type a message..."
             className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-paper px-4 text-sm outline-none focus:border-ink"
           />
-          <button type="submit" disabled={sending} aria-label="Send message" className="icon-btn h-12 w-12 shrink-0 bg-ink text-cream">
+          <button type="submit" disabled={sending} aria-label="Send message" className="brand-dark-surface icon-btn h-12 w-12 shrink-0 bg-ink text-cream">
             <Send aria-hidden="true" size={18} />
           </button>
         </div>

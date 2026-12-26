@@ -19,6 +19,7 @@ export interface MarketplaceFilters {
   search: string
   category: MarketplaceCategory | null
   location: string
+  allAreas?: boolean
   sort: ProductMarketplaceSort | ShopMarketplaceSort
   page: number
 }

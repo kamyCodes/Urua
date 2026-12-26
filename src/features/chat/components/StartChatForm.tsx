@@ -34,7 +34,7 @@ export function StartChatForm({ slug, productId, shopName }: { slug: string; pro
       <p className="mt-2 text-xs leading-relaxed text-muted">
         Messages are visible to you and the shop. Don’t include payment details or sensitive personal information.
       </p>
-      {state.error ? <p className="mt-3 text-sm text-red-700">{state.error}</p> : null}
+      {state.error ? <p className="mt-3 text-sm text-danger">{state.error}</p> : null}
       <button type="submit" disabled={pending} className="btn btn-primary mt-4 w-full">
         <MessageCircle aria-hidden="true" size={18} />
         {pending ? 'Starting chat…' : 'Start chat'}

@@ -55,12 +55,44 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: '#f4f0e7',
-  colorScheme: 'light',
+  colorScheme: 'light dark',
 }
+
+const THEME_BOOTSTRAP = `(() => {
+  const stored = document.cookie.split('; ').find((item) => item.startsWith('urua-theme='))?.split('=')[1]
+  const initialPreference = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system'
+  const media = window.matchMedia('(prefers-color-scheme: dark)')
+  const apply = () => {
+    const preference = document.documentElement.dataset.theme || initialPreference
+    document.documentElement.dataset.theme = preference
+    document.documentElement.classList.toggle('dark', preference === 'dark' || (preference === 'system' && media.matches))
+  }
+  apply()
+  media.addEventListener('change', apply)
+  window.addEventListener('pageshow', (event) => {
+    const pathname = window.location.pathname
+    const requiresFreshSession =
+      pathname === '/' ||
+      pathname === '/login' ||
+      pathname === '/signup' ||
+      pathname === '/marketplace' ||
+      pathname === '/settings' ||
+      pathname === '/onboarding' ||
+      pathname === '/messages' ||
+      pathname.startsWith('/dashboard') ||
+      pathname.startsWith('/messages/')
+    if (event.persisted && requiresFreshSession) {
+      window.location.reload()
+    }
+  })
+})()`
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-NG">
+    <html lang="en-NG" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+      </head>
       <body className="min-h-dvh bg-paper font-sans text-ink antialiased">
         <a href="#main" className="skip-link">
           Skip to content

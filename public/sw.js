@@ -2,12 +2,12 @@
  * Urua service worker.
  *
  * Design choices:
- * - Authenticated dashboard HTML is never cached, so shop data cannot leak on a shared phone.
+ * - Authenticated and personalized HTML is never cached, so account data cannot leak on a shared phone.
  * - Public storefront pages are network-first with a cached fallback, so visitors see fresh data.
  * - Hashed Next.js assets and public Supabase images are cache-first because their URLs change on update.
  * - Only GET requests are handled; server actions and event posts go straight to the network.
  */
-const VERSION = 'urua-v1'
+const VERSION = 'urua-v2'
 const SHELL_CACHE = `${VERSION}-shell`
 const PAGE_CACHE = `${VERSION}-pages`
 const IMAGE_CACHE = `${VERSION}-images`
@@ -125,6 +125,9 @@ self.addEventListener('fetch', (event) => {
     if (
       url.pathname.startsWith('/dashboard') ||
       url.pathname.startsWith('/onboarding') ||
+      url.pathname.startsWith('/messages') ||
+      url.pathname.startsWith('/settings') ||
+      url.pathname === '/marketplace' ||
       url.pathname === '/login' ||
       url.pathname === '/signup'
     ) {

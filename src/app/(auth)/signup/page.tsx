@@ -4,6 +4,7 @@ import { SetupNotice } from '@/features/auth/components/SetupNotice'
 import { SignUpForm } from '@/features/auth/components/SignUpForm'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { safeNextPath } from '@/lib/utils'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Open your shop',
@@ -18,18 +19,18 @@ export default async function SignUpPage({
 }) {
   const params = await searchParams
   const customerIntent = params.kind === 'customer'
-  const next = safeNextPath(params.next, customerIntent ? '/messages' : '/onboarding')
+  const next = safeNextPath(params.next, customerIntent ? '/marketplace' : '/onboarding')
 
   if (!isSupabaseConfigured()) {
     return (
-      <AuthShell>
+      <AuthShell audience={customerIntent ? 'customer' : 'vendor'}>
         <SetupNotice />
       </AuthShell>
     )
   }
 
   return (
-    <AuthShell>
+    <AuthShell audience={customerIntent ? 'customer' : 'vendor'}>
       <p className="eyebrow text-muted">{customerIntent ? 'Customer account' : 'Open your shop'}</p>
       <h1 className="display mt-4 text-[2.35rem] sm:text-[2.75rem]">
         {customerIntent ? 'Keep your conversations in one place.' : 'Start with one link.'}
@@ -39,6 +40,27 @@ export default async function SignUpPage({
           ? 'Create an account to message this shop and get replies in your Urua inbox.'
           : 'Create a free account. Next, you’ll add your shop name, WhatsApp number and first products.'}
       </p>
+
+      <nav aria-label="Choose account type" className="mt-7 grid grid-cols-2 rounded-full border border-line bg-paper p-1">
+        <Link
+          href={`/signup${params.next ? `?next=${encodeURIComponent(params.next)}` : ''}`}
+          aria-current={!customerIntent ? 'page' : undefined}
+          className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-sm font-semibold ${
+            !customerIntent ? 'bg-cream text-ink shadow-sm' : 'text-muted'
+          }`}
+        >
+          I&apos;m selling
+        </Link>
+        <Link
+          href={`/signup?kind=customer${params.next ? `&next=${encodeURIComponent(params.next)}` : ''}`}
+          aria-current={customerIntent ? 'page' : undefined}
+          className={`inline-flex min-h-11 items-center justify-center rounded-full px-3 text-sm font-semibold ${
+            customerIntent ? 'bg-cream text-ink shadow-sm' : 'text-muted'
+          }`}
+        >
+          I&apos;m shopping
+        </Link>
+      </nav>
 
       <SignUpForm intent={customerIntent ? 'customer' : 'vendor'} next={next} />
 

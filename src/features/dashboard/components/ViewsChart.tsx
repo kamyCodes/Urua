@@ -19,7 +19,7 @@ export function ViewsChart({ days }: { days: DailyViews[] }) {
   return (
     <section
       aria-labelledby="views-chart-title"
-      className="flex h-full flex-col rounded-[28px] bg-ink p-5 text-cream sm:p-7"
+      className="brand-dark-surface flex h-full flex-col rounded-[28px] bg-ink p-5 text-cream sm:p-7"
     >
       <div className="flex items-start justify-between gap-4">
         <div>

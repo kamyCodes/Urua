@@ -126,7 +126,7 @@ function MiniProduct({ product }: { product: (typeof DEMO_PRODUCTS)[number] }) {
 function HeroStorefrontMock() {
   return (
     <div className="relative mx-auto w-full max-w-[560px]">
-      <div className="relative overflow-hidden rounded-[36px] bg-ink px-5 pb-7 pt-7 sm:px-8 sm:pb-8 sm:pt-8">
+      <div className="brand-dark-surface relative overflow-hidden rounded-[36px] bg-ink px-5 pb-7 pt-7 sm:px-8 sm:pb-8 sm:pt-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-24 h-60 w-60 rounded-full bg-lime/[0.13]"
@@ -308,7 +308,7 @@ export default function LandingPage() {
             </Link>
             <Link href="/signup" className="btn btn-primary px-4 text-sm sm:px-5">
               <span className="sm:hidden">Open shop</span>
-              <span className="hidden sm:inline">Open your shop</span>
+              <span className="hidden sm:inline">Get started</span>
             </Link>
           </div>
         </div>
@@ -540,7 +540,7 @@ export default function LandingPage() {
 
         {/* Why Urua */}
         <section id="why-urua" className="mx-auto max-w-6xl scroll-mt-24 px-5 sm:px-8">
-          <div className="relative overflow-hidden rounded-[36px] bg-ink px-5 py-10 text-cream sm:px-10 sm:py-12 lg:px-14 lg:py-16">
+          <div className="brand-dark-surface relative overflow-hidden rounded-[36px] bg-ink px-5 py-10 text-cream sm:px-10 sm:py-12 lg:px-14 lg:py-16">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[42px] border-lime/10"

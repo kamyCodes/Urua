@@ -7,32 +7,65 @@ const STEPS = [
   { number: '03', title: 'Chat and sell', copy: 'Customers message you in Urua or WhatsApp.' },
 ]
 
+const CUSTOMER_STEPS = [
+  { number: '01', title: 'Find local shops', copy: 'Browse independent vendors and makers.' },
+  { number: '02', title: 'See the products', copy: 'Check photos, prices and shop details.' },
+  { number: '03', title: 'Start a conversation', copy: 'Ask the seller about payment and delivery.' },
+]
+
+const GENERAL_STEPS = [
+  { number: '01', title: 'Explore local shops', copy: 'Browse independent vendors and makers.' },
+  { number: '02', title: 'Choose your next step', copy: 'Message a seller or set up your own shop.' },
+  { number: '03', title: 'Keep it in one place', copy: 'Return to your marketplace or storefront anytime.' },
+]
+
 /** Shared split-screen frame for log in and sign up. */
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({
+  children,
+  audience = 'vendor',
+}: {
+  children: ReactNode
+  audience?: 'vendor' | 'customer' | 'general'
+}) {
+  const isCustomer = audience === 'customer'
+  const isGeneral = audience === 'general'
+  const steps = isCustomer ? CUSTOMER_STEPS : isGeneral ? GENERAL_STEPS : STEPS
+
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-      <aside className="relative flex flex-col overflow-hidden bg-ink px-6 pb-8 pt-4 text-cream sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:justify-between lg:px-14 lg:py-9">
+      <aside className="brand-dark-surface relative flex flex-col overflow-hidden bg-ink px-6 pb-8 pt-4 text-cream sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:justify-between lg:px-14 lg:py-9">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 top-1/3 hidden h-80 w-80 rounded-full border-[46px] border-lime/10 lg:block"
         />
         <div className="relative">
-          <Wordmark href="/" tone="light" />
+          <Wordmark href={isCustomer ? '/marketplace' : '/'} tone="light" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-cream/60 lg:hidden">
-            One link for your shop. Open long after your Status is gone.
+            {isCustomer
+              ? 'Discover local shops, browse products and keep conversations in one place.'
+              : isGeneral
+                ? 'Shop local or open your own storefront with Urua.'
+                : 'One link for your shop. Open long after your Status is gone.'}
           </p>
 
           <div className="mt-20 hidden lg:block">
             <p className="eyebrow flex items-center gap-2 text-lime">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-lime" />
-              For vendors who sell on WhatsApp
+              {isCustomer ? 'For curious local shoppers' : isGeneral ? 'For shops and shoppers' : 'For vendors who sell on WhatsApp'}
             </p>
             <h2 className="display mt-5 max-w-[13ch] text-[3.4rem] text-cream xl:text-[4rem]">
-              One link. Open for business, always.
+              {isCustomer
+                ? 'Find your next favourite local shop.'
+                : isGeneral
+                  ? 'Local shopping, made simpler.'
+                  : 'One link. Open for business, always.'}
             </h2>
             <p className="mt-6 max-w-sm text-base leading-relaxed text-cream/65">
-              Set up your shop in a few minutes. Add your pieces, share one link, and let customers start the chat for
-              you.
+              {isCustomer
+                ? 'Browse products from independent vendors, then message a seller to ask about availability and delivery.'
+                : isGeneral
+                  ? 'Browse independent shops or create a storefront you can share anywhere.'
+                  : 'Set up your shop in a few minutes. Add your pieces, share one link, and let customers start the chat for you.'}
             </p>
           </div>
         </div>
@@ -42,9 +75,15 @@ export function AuthShell({ children }: { children: ReactNode }) {
             <div className="rounded-[22px] bg-ink-soft p-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-cream/45">Your shop link</p>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-cream/45">
+                    {isCustomer ? 'Your Urua inbox' : isGeneral ? 'One Urua account' : 'Your shop link'}
+                  </p>
                   <p className="mt-1.5 text-lg font-semibold tracking-[-0.02em] text-cream">
-                    urua.shop/s/<span className="text-lime">your-shop</span>
+                    {isCustomer
+                      ? 'Your conversations'
+                      : isGeneral
+                        ? 'Shop, sell and chat'
+                        : <>urua.shop/s/<span className="text-lime">your-shop</span></>}
                   </p>
                 </div>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime text-ink">
@@ -55,7 +94,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 </span>
               </div>
               <ul className="mt-5 space-y-3.5 border-t border-cream/10 pt-5">
-                {STEPS.map((step) => (
+                {steps.map((step) => (
                   <li key={step.number} className="flex items-start gap-3.5">
                     <span className="mt-0.5 text-xs font-semibold tabular-nums text-lime">{step.number}</span>
                     <div>
@@ -67,7 +106,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
               </ul>
             </div>
           </div>
-          <p className="mt-5 text-xs text-cream/40">Free to start. No card needed.</p>
+          <p className="mt-5 text-xs text-cream/40">
+            {isCustomer ? 'Browse freely. Sign in when you want to chat.' : 'Free to start. No card needed.'}
+          </p>
         </div>
       </aside>
 

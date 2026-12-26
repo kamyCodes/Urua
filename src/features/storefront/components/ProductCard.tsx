@@ -11,6 +11,7 @@ interface ProductCardProps {
   product: Product
   slug: string
   shopName: string
+  serviceArea?: string
   /** First row of the grid loads eagerly for a faster first screen. */
   priority?: boolean
   showMarketplaceDetails?: boolean
@@ -21,6 +22,7 @@ export function ProductCard({
   product,
   slug,
   shopName,
+  serviceArea,
   priority = false,
   showMarketplaceDetails = false,
 }: ProductCardProps) {
@@ -87,15 +89,18 @@ export function ProductCard({
           <p
             className={cn(
               'text-sm font-semibold tabular-nums sm:text-[15px]',
-              product.inStock ? 'text-foreground/75' : 'text-muted-foreground line-through',
+              product.inStock ? 'text-foreground/75' : 'text-muted-foreground',
             )}
           >
             {formatNaira(product.priceNaira)}
           </p>
           {showMarketplaceDetails ? (
-            <p className="truncate text-xs font-medium text-muted-foreground">
-              {marketplaceCategoryLabel(product.category)} · {shopName}
-            </p>
+            <>
+              <p className="truncate text-xs font-semibold text-muted-foreground">{shopName}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {[serviceArea, marketplaceCategoryLabel(product.category)].filter(Boolean).join(' · ')}
+              </p>
+            </>
           ) : null}
         </div>
       </Link>

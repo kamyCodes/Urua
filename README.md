@@ -7,12 +7,13 @@ Built for accessory sellers in Uyo first. Web only, mobile first, light on small
 ## What is in this version
 
 - **Landing page** with a live storefront mockup, how it works, and sign-up calls to action.
-- **Vendor accounts** with email and password (Supabase Auth).
+- **Shopper and seller accounts** with email and password (Supabase Auth). Shoppers can open a shop later on the same account.
 - **Storefront setup**: shop name, unique URL-safe slug, short bio, Nigerian WhatsApp number, optional logo and one of six accent colours.
 - **Product management**: add, edit, reorder, hide, delete, switch in stock or sold out, and manage up to six photos per product.
 - **Dashboard**: total shop views, views for the last seven days (one simple chart), and WhatsApp taps per product. A signed-in owner’s own shop and product page views are excluded.
-- **Marketplace**: searchable, paginated product and shop discovery with categories, service-area filters, and sorting. Vendors select a category for each product.
-- **In-app customer chat** with read/unread inbox indicators, product-context conversations, and optional email alerts.
+- **Marketplace**: a photo-led, searchable product and shop discovery experience with categories, service-area filters, and sorting. Vendors select a category for each product.
+- **In-app customer chat** with persistent customer navigation, read/unread inbox indicators, product-context conversations, and optional email alerts.
+- **Account settings** for display name, theme, password, preferred area, vendor email-alert preferences, and confirmed account deletion.
 - **Storefront trust details**: public service area, delivery or pickup notes, optional public business email, and a customer reporting path.
 - **Public storefront and product pages**, server rendered, with a sticky WhatsApp button and prefilled messages.
 - **Rich link previews** for WhatsApp, X/Twitter and other apps: server-rendered Open Graph and Twitter tags plus a generated 1200×630 preview image for each shop.
@@ -24,7 +25,7 @@ Built for accessory sellers in Uyo first. Web only, mobile first, light on small
 | Part | Choice |
 | --- | --- |
 | Framework | Next.js 15 App Router, React 19, TypeScript (strict) |
-| Styling | Tailwind CSS v4, one typeface (Instrument Sans Variable), CSS tokens in `src/app/globals.css` |
+| Styling | Tailwind CSS v4, Instrument Sans Variable plus a local system-serif marketplace heading, CSS tokens in `src/app/globals.css` |
 | Backend | Supabase: Postgres with Row Level Security, Auth, Storage |
 | Validation | Zod on the client and on the server |
 | Images | Browser canvas resize and compression, `sharp` for PWA icons and Open Graph JPEG conversion |
@@ -39,13 +40,14 @@ Everything here can run on free tiers. No Supabase service-role key is used anyw
 src/
   app/
     page.tsx                      Landing page
-    (auth)/login, signup         Vendor log in and sign up
+    (auth)/login, signup         Role-aware log in and sign up
     auth/callback                 Email confirmation callback (code and token_hash flows)
     (vendor)/onboarding           Create a shop
     (vendor)/dashboard            Overview, products, storefront settings, messages and share link
     marketplace                   Public product and shop discovery
       messages                    Vendor chat inbox
     messages                      Customer conversations
+    settings                      Shopper and vendor account settings
     s/[slug]                      Public storefront
     s/[slug]/p/[productId]        Public product page
     s/[slug]/opengraph-image      Generated 1200×630 preview image (route handler)
@@ -53,8 +55,8 @@ src/
     manifest.ts, offline/         PWA manifest and offline page
   features/                       Feature folders (UI, server actions, types) for auth, marketplace, storefront, products, dashboard, events, images, share
   lib/                            Data access, validation, Supabase clients, palette, phone, WhatsApp, formatting helpers
-  middleware.ts                   Auth cookie refresh, only on vendor and auth routes
-supabase/migrations/              Seven SQL migrations (run in order)
+  middleware.ts                   Auth cookie refresh and role-aware homepage/auth redirects
+supabase/migrations/              Eight SQL migrations (run in order)
 public/sw.js                      Service worker
 scripts/generate-icons.mjs        Generates PWA icons from the brand mark
 public/images/                    Landing page photos + CREDITS.md
@@ -84,6 +86,7 @@ npm install
    | 5 | `20261225000500_chat.sql` | Authenticated customer/vendor threads, messages, RLS and realtime |
    | 6 | `20261225000600_customer_chat_quality.sql` | Read states, service and delivery details, public contact email, and reports |
    | 7 | `20261226000100_marketplace.sql` | Product categories and public marketplace search functions |
+   | 8 | `20261227000100_customer_accounts.sql` | Private vendor email-alert preferences and secure self-service account deletion |
 
    Migration 4 creates the storage bucket and its policies automatically. Migration 5–6 enable chat and customer trust features. Migration 7 adds marketplace categories and discovery. If you prefer the Supabase CLI, link the project and run `supabase db push`.
 
@@ -98,7 +101,7 @@ In Supabase, open **Authentication → URL Configuration**:
 
 The confirmation link can take two paths, and `/auth/callback` handles both:
 
-- **Default Supabase template:** lands on `/auth/callback?code=...` and exchanges the PKCE code. This works when the vendor opens the email in the same browser where they signed up.
+- **Default Supabase template:** lands on `/auth/callback?code=...` and exchanges the PKCE code. This works when the user opens the email in the same browser where they signed up.
 - **Recommended custom template** (works on any device): open **Authentication → Email Templates → Confirm signup** and use a link like:
 
   ```html
@@ -106,9 +109,9 @@ The confirmation link can take two paths, and `/auth/callback` handles both:
   <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup&next=/onboarding">Confirm my email</a></p>
   ```
 
-  This calls `verifyOtp` on our callback route. Make sure **Site URL** is your real domain so `{{ .SiteURL }}` points to it.
+  This calls `verifyOtp` on our callback route. The callback preserves the selected shopper or seller path, including a shopper's pending conversation, from signup metadata. Make sure **Site URL** is your real domain so `{{ .SiteURL }}` points to it.
 
-For first tests you can turn off **Confirm email** under **Authentication → Providers → Email**. Sign-up then goes straight to onboarding. Turn confirmation back on before launch.
+For first tests you can turn off **Confirm email** under **Authentication → Providers → Email**. Sign-up then goes straight to the marketplace for shoppers or shop setup for sellers. Turn confirmation back on before launch.
 
 ### 4. Add environment variables
 
@@ -142,7 +145,7 @@ Open [http://localhost:3000](http://localhost:3000). If the Supabase variables a
 
 ### 6. Create your first shop
 
-1. Go to `/signup`, create an account, and confirm your email if confirmation is on.
+1. Go to `/signup` and choose **I’m selling**. Create an account and confirm your email if confirmation is on.
 2. On `/onboarding`, enter a shop name, slug, bio, WhatsApp number (for example `0803 123 4567`), optional logo and accent colour.
 3. Add a product with at least one photo, a price in whole naira, and a short description.
 4. Open **Share link** or the public page at `/s/<your-slug>`.
@@ -165,7 +168,7 @@ Set the three Resend variables in `.env.local` and Vercel to enable chat alerts 
 
 ### For vendors
 
-- **Log in** at `/login`. Middleware refreshes Supabase cookies only on `/dashboard`, `/onboarding`, `/login` and `/signup`. Public shops never touch auth in middleware.
+- **Log in** at `/login`. Sellers with a shop land on the dashboard; sellers still setting up resume onboarding. Shoppers land on the marketplace.
 - **Products** at `/dashboard/products`: reorder with up/down buttons, toggle stock and visibility in place, edit or delete with confirmation.
 - **Photos** are decoded, resized and re-encoded in the browser before upload. EXIF metadata (including location) is stripped. Uploads go straight to the vendor's own folder in Supabase Storage.
 - **Overview** at `/dashboard`: total shop views, views this week, WhatsApp taps, a seven-day views chart and taps per product, plus copy and native share controls.
@@ -197,12 +200,15 @@ Set the three Resend variables in `.env.local` and Vercel to enable chat alerts 
 
 ### In-app conversations
 
-- Customers need an account to start or continue a conversation. Customer signup returns to the shop or product they came from; it does not require opening a vendor storefront.
+- Customers can browse the marketplace without an account. They need an account to start or continue a conversation; shopper signup returns to the shop or product they came from and does not require opening a vendor storefront.
+- The customer marketplace shows recent products, category browsing, shops to visit, and search, category, area and sort filters. A saved preferred area is used as the initial area filter.
 - The customer’s account email is shared with the shop when they start a chat. They can separately opt in to email alerts when the vendor replies.
-- Vendors can set an optional public business email to receive new-chat alerts. The address is shown on their public storefront; if left blank, unread indicators remain available in the dashboard.
+- Vendors can set an optional public business email and separately turn new-chat email alerts on or off in account settings. The address is shown on their public storefront; if left blank or alerts are off, unread indicators remain available in the dashboard.
 - Messages are private to the customer and the shop owner under RLS. Message text is also sent to Resend for opted-in email alerts.
 - Each participant has independent unread state. The dashboard shows unread conversation counts and the inbox highlights unanswered customer messages.
 - Reports are accepted from signed-in customers and sent to `SUPPORT_EMAIL` when Resend is configured.
+- The marketplace is the shopper home, with Marketplace, Messages and Settings navigation, unread message counts, and a mobile bottom bar. Shoppers can save a preferred area and open a shop on the same account.
+- Account settings let either role update their display name, password and light/dark/system theme. Account deletion requires typing `DELETE` and removes the user's Urua records and uploaded shop photos. Vendors can manage chat email alerts without exposing that private preference on their public shop.
 
 ## Database and security
 
@@ -215,6 +221,9 @@ Set the three Resend variables in `.env.local` and Vercel to enable chat alerts 
 | `event_throttle` | Fixed-window counters keyed by hashed visitor key. RLS enabled, no client grants and no policies. |
 | `chat_threads`, `chat_messages` | Customer/vendor conversations with participant-only RLS and separate unread timestamps. |
 | `storefront_reports` | Customer reports tied to a shop and optionally a conversation. |
+| `vendor_preferences` | Private, owner-only notification settings. |
+| `get_vendor_chat_notification_target(...)` | Returns an email target only to a chat participant and only when vendor alerts are enabled. |
+| `delete_my_account()` | `SECURITY DEFINER`: deletes only the caller's account and owned storefront images. |
 | `save_product(...)` | `SECURITY INVOKER`: creates or updates a product and replaces its ordered images in one transaction. RLS applies; image paths must live under the caller's own storage folder. |
 | `get_storefront_analytics(...)` | `SECURITY INVOKER`: returns totals, seven daily view counts and per-product taps in one JSON response. RLS limits rows to the caller's shop. |
 | `record_storefront_event(...)` | `SECURITY DEFINER` with `set search_path = ''`: validates the shop, event type, product visibility and rate limit before inserting. Exposed to `anon` so visitors can record events without an account. |
@@ -283,7 +292,7 @@ The service worker (`public/sw.js`) is registered only in production builds. It:
 - shows the offline page when a page cannot be reached and no cached copy exists;
 - caches public pages network-first (fresh when online, cached when not);
 - caches hashed Next.js static files and public Supabase images cache-first;
-- never stores `/dashboard`, `/onboarding`, `/login` or `/signup` HTML, and never caches redirected responses, so shop data cannot leak on a shared phone.
+- never stores `/dashboard`, `/onboarding`, `/messages`, `/settings`, `/marketplace`, `/login` or `/signup` HTML, and never caches redirected responses, so private or area-personalized content cannot leak on a shared phone.
 
 `npm run build && npm run start` locally reproduces production caching behaviour.
 
@@ -301,7 +310,7 @@ Status of this version:
 - **Passed here:** `tsc --noEmit` and `next build`, both without env and with the workspace `.env` (all vendor routes dynamic, marketing and offline pages static).
 - **Passed in PGlite (Postgres in WASM):** the original four migrations applied, plus 44 checks covering the original schema, RLS, RPC permissions, storage policies and analytics. The chat, customer-quality, and marketplace migrations have not been run in that harness; this is not a replacement for testing against your real Supabase project.
 - **Checked in the browser preview:** landing page (desktop and narrow mobile viewport), setup page when Supabase is not configured, a public storefront and a product page against a temporary local REST mock. The generated preview image was downloaded and viewed (1200×630 PNG); the Open Graph and Twitter tags and the prefilled `wa.me` links were checked in the rendered HTML. The event endpoint returned 202 for a valid event and 400 for an invalid one.
-- **Remote database status:** migration application has not been verified for the current seven-file migration set. Check the Supabase project named by `NEXT_PUBLIC_SUPABASE_URL` and run any missing migrations in order before testing shop pages, chat, reports, or marketplace category edits.
+- **Remote database status:** migration application has not been verified for the current eight-file migration set. Check the Supabase project named by `NEXT_PUBLIC_SUPABASE_URL` and run any missing migrations in order before testing shop pages, chat, reports, marketplace category edits, or account settings.
 - **Not run here:** real Supabase sign-up, email delivery, onboarding form submission, browser photo compression and upload to Storage, the authenticated dashboard with live data, PWA installation on a phone, and deployment to Vercel. The temporary test harness and mock were removed.
 
 ## Landing page photos

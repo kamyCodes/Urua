@@ -3,7 +3,7 @@ import Link from 'next/link'
 /** Slim brand strip at the top of every public storefront page. */
 export function ShopTopBar() {
   return (
-    <div className="border-b border-black/[0.06] bg-cream/80">
+    <div className="border-b border-line bg-cream/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-2 sm:px-8">
         <Link
           href="/"
@@ -27,7 +27,7 @@ export function ShopTopBar() {
 /** Small footer that turns happy customers into future vendors. */
 export function ShopFooter({ slug }: { slug?: string }) {
   return (
-    <footer className="border-t border-black/[0.07] bg-cream">
+    <footer className="border-t border-line bg-cream">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div>
           <p className="text-sm font-semibold tracking-[-0.02em]">

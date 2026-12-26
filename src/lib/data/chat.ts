@@ -116,6 +116,7 @@ export async function getUnreadVendorThreadCount(storefrontId: string): Promise<
     console.error('[chat] unread count failed:', error.message)
     throw new Error('Could not load unread message count.')
   }
+
   return (data ?? []).filter((thread) =>
     thread.last_message_sender_id !== null &&
     thread.last_message_sender_id !== user.id &&

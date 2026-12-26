@@ -5,6 +5,8 @@ import { LogInForm } from '@/features/auth/components/LogInForm'
 import { SetupNotice } from '@/features/auth/components/SetupNotice'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { safeNextPath } from '@/lib/utils'
+import { getAccountHomePath, getCurrentUser } from '@/lib/auth'
+import { redirect } from 'next/navigation'
 
 export const metadata: Metadata = {
   title: 'Log in',
@@ -18,16 +20,20 @@ interface LoginPageProps {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams
-  const next = safeNextPath(params.next, '/dashboard')
   const configured = isSupabaseConfigured()
+  const next = params.next ? safeNextPath(params.next) : ''
+  const isCustomerNext = next.startsWith('/messages') || next.startsWith('/marketplace')
 
   if (!configured) {
     return (
-      <AuthShell>
+      <AuthShell audience={isCustomerNext ? 'customer' : params.next ? 'vendor' : 'general'}>
         <SetupNotice />
       </AuthShell>
     )
   }
+
+  const user = await getCurrentUser()
+  if (user) redirect(await getAccountHomePath(user))
 
   const notice =
     params.message === 'check-email'
@@ -45,13 +51,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         : null
 
   return (
-    <AuthShell>
-      <p className="eyebrow text-muted">{next.startsWith('/messages') ? 'Urua account' : 'Vendor login'}</p>
+    <AuthShell audience={isCustomerNext ? 'customer' : params.next ? 'vendor' : 'general'}>
+      <p className="eyebrow text-muted">{isCustomerNext ? 'Urua account' : 'Welcome'}</p>
       <h1 className="display mt-4 text-[2.35rem] sm:text-[2.75rem]">Welcome back.</h1>
       <p className="mt-3 text-base leading-relaxed text-muted">
-        {next.startsWith('/messages')
+        {isCustomerNext
           ? 'Log in to continue your conversation with this shop.'
-          : 'Log in to manage your shop, products and shareable link.'}
+          : 'Log in to continue to your Urua account.'}
       </p>
 
       {notice ? (
@@ -71,7 +77,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <LogInForm next={next} />
 
       <p className="mt-8 text-center text-xs leading-relaxed text-muted">
-        By continuing, you agree to keep your shop details accurate and respectful.{' '}
+        Need an account? Choose whether you&apos;re shopping or selling when you sign up.{' '}
         <Link href="/" className="underline decoration-line-strong underline-offset-2 hover:text-ink">
           Back to home
         </Link>

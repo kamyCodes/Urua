@@ -1,7 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSupabaseConfig } from '@/lib/supabase/config'
-import { safeNextPath } from '@/lib/utils'
 
 function redirectWithCookies(target: URL, source: NextResponse): NextResponse {
   const redirect = NextResponse.redirect(target)
@@ -10,7 +9,7 @@ function redirectWithCookies(target: URL, source: NextResponse): NextResponse {
 }
 
 /**
- * Refreshes Supabase auth cookies only on vendor and auth routes.
+ * Refreshes Supabase auth cookies on account routes and applies the signed-in user's theme preference.
  * Public storefronts never touch auth in middleware, which keeps them cacheable and fast.
  */
 export async function middleware(request: NextRequest) {
@@ -56,10 +55,24 @@ export async function middleware(request: NextRequest) {
   let user = null
   try {
     const result = await supabase.auth.getUser()
+    if (result.error) {
+      console.error('[middleware] auth lookup failed:', result.error.message)
+    }
     user = result.data.user
-  } catch {
-    // Network failure: let the page-level guard decide. It shows a friendly login redirect.
+  } catch (error) {
+    // Network failure: let each route's server-side guard decide how to proceed.
+    console.error('[middleware] could not refresh auth session:', error instanceof Error ? error.message : 'unknown error')
     return response
+  }
+
+  const savedTheme = user?.user_metadata?.theme
+  if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') {
+    response.cookies.set('urua-theme', savedTheme, {
+      path: '/',
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+    })
   }
 
   const isAuthPage = pathname === '/login' || pathname === '/signup'
@@ -72,9 +85,23 @@ export async function middleware(request: NextRequest) {
     return redirectWithCookies(target, response)
   }
 
-  if (user && isAuthPage) {
+  if (user && (isAuthPage || pathname === '/')) {
+    const { data: shop, error: shopError } = await supabase
+      .from('storefronts')
+      .select('id')
+      .eq('owner_id', user.id)
+      .maybeSingle()
+    if (shopError) {
+      console.error('[middleware] account destination lookup failed:', shopError.message)
+      return response
+    }
+    const destination = shop
+      ? '/dashboard'
+      : user.user_metadata?.account_type === 'vendor'
+        ? '/onboarding'
+        : '/marketplace'
     const target = request.nextUrl.clone()
-    target.pathname = safeNextPath(request.nextUrl.searchParams.get('next'), '/dashboard')
+    target.pathname = destination
     target.search = ''
     return redirectWithCookies(target, response)
   }
@@ -83,5 +110,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/onboarding', '/messages/:path*', '/login', '/signup'],
+  matcher: ['/', '/dashboard/:path*', '/onboarding', '/messages/:path*', '/marketplace', '/settings', '/login', '/signup'],
 }

@@ -48,15 +48,17 @@ export async function signUpAction(formData: FormData): Promise<AuthState> {
   const supabase = await createSupabaseServerClient()
   const siteUrl = getSiteUrl()
   const intent = formData.get('intent') === 'customer' ? 'customer' : 'vendor'
+  const nextValue = formData.get('next')
   const next = safeNextPath(
-    formData.get('next') as string | null,
-    intent === 'customer' ? '/messages' : '/onboarding',
+    typeof nextValue === 'string' ? nextValue : null,
+    intent === 'customer' ? '/marketplace' : '/onboarding',
   )
 
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      data: { account_type: intent, signup_next: encodeURIComponent(next) },
       emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   })
@@ -101,7 +103,7 @@ export async function logInAction(formData: FormData): Promise<AuthState> {
   }
 
   const supabase = await createSupabaseServerClient()
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   })
@@ -116,15 +118,37 @@ export async function logInAction(formData: FormData): Promise<AuthState> {
     return { error: 'Email or password is incorrect.' }
   }
 
-  const next = safeNextPath(formData.get('next') as string | null)
+  const explicitNext = formData.get('next')
+  const next = typeof explicitNext === 'string' && explicitNext
+    ? safeNextPath(explicitNext)
+    : await getAccountLandingPath(supabase, data.user.id, data.user.user_metadata?.account_type)
   redirect(next)
+}
+
+async function getAccountLandingPath(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  userId: string,
+  accountType: unknown,
+): Promise<string> {
+  const { data: shop, error } = await supabase
+    .from('storefronts')
+    .select('id')
+    .eq('owner_id', userId)
+    .maybeSingle()
+  if (error) {
+    console.error('[auth] storefront lookup after login failed:', error.message)
+    throw new Error('Could not determine your account destination.')
+  }
+  if (shop) return '/dashboard'
+  return accountType === 'vendor' ? '/onboarding' : '/marketplace'
 }
 
 export async function signOutAction(): Promise<void> {
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createSupabaseServerClient()
-      await supabase.auth.signOut()
+      const { error } = await supabase.auth.signOut()
+      if (error) console.error('[auth] sign out failed:', error.message)
     } catch (error) {
       console.error('[auth] sign out failed:', error instanceof Error ? error.message : 'unknown error')
     }

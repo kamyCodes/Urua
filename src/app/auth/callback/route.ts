@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { safeNextPath } from '@/lib/utils'
+import { getAccountHomePath } from '@/lib/auth'
 
 type OtpType = 'signup' | 'email' | 'magiclink' | 'recovery' | 'invite' | 'email_change'
 const OTP_TYPES = new Set<string>(['signup', 'email', 'magiclink', 'recovery', 'invite', 'email_change'])
@@ -12,7 +13,7 @@ const OTP_TYPES = new Set<string>(['signup', 'email', 'magiclink', 'recovery', '
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
-  const next = safeNextPath(searchParams.get('next'), '/dashboard')
+  let next = safeNextPath(searchParams.get('next'), '/marketplace')
 
   const failure = (message: string) =>
     NextResponse.redirect(new URL(`/login?message=${message}&next=${encodeURIComponent(next)}`, origin))
@@ -43,5 +44,24 @@ export async function GET(request: NextRequest) {
     return failure('link-expired')
   }
 
+  const supabase = await createSupabaseServerClient()
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+  if (userError) {
+    console.error('[auth] callback session lookup failed:', userError.message)
+    return failure('link-expired')
+  }
+  if (userData.user) {
+    const accountHome = await getAccountHomePath(userData.user)
+    const signupNext = userData.user.user_metadata?.signup_next
+    if (type === 'signup' && typeof signupNext === 'string' && (next === '/onboarding' || !searchParams.has('next'))) {
+      try {
+        next = safeNextPath(decodeURIComponent(signupNext), accountHome)
+      } catch {
+        next = accountHome
+      }
+    } else if (!searchParams.has('next') || (userData.user.user_metadata?.account_type !== 'vendor' && next === '/onboarding')) {
+      next = accountHome
+    }
+  }
   return NextResponse.redirect(new URL(next, origin))
 }

@@ -36,7 +36,7 @@ export async function startChatAction(
   const supabase = await createSupabaseServerClient()
   const { data: shop, error: shopError } = await supabase
     .from('storefronts')
-    .select('id, name, public_contact_email')
+    .select('id, name')
     .eq('slug', parsed.data.slug)
     .maybeSingle()
 
@@ -120,19 +120,26 @@ export async function startChatAction(
     console.error('[chat] first message send failed:', messageError.message)
     return { error: 'Could not send your message.' }
   }
-  if (shop.public_contact_email) {
-    await sendChatNotification({
-      to: shop.public_contact_email,
+  let notificationWarning = false
+  const { data: notificationTarget, error: notificationTargetError } = await supabase
+    .rpc('get_vendor_chat_notification_target', { p_thread_id: threadId })
+    .maybeSingle()
+  if (notificationTargetError) {
+    console.error('[chat] vendor notification preference lookup failed:', notificationTargetError.message)
+    notificationWarning = true
+  } else if (notificationTarget?.recipient_email) {
+    notificationWarning = !(await sendChatNotification({
+      to: notificationTarget.recipient_email,
       recipient: 'vendor',
-      shopName: shop.name,
+      shopName: notificationTarget.shop_name,
       threadId,
       message: parsed.data.message,
-    })
+    }))
   }
 
   revalidatePath('/messages')
   revalidatePath(`/dashboard/messages`)
-  redirect(`/messages/${threadId}`)
+  redirect(`/messages/${threadId}${notificationWarning ? '?notification=email-unavailable' : ''}`)
 }
 
 const sendMessageSchema = z.object({
@@ -174,15 +181,23 @@ export async function sendChatMessageAction(
   }
   let warning: string | undefined
   const shop = thread?.storefronts as unknown as { name: string; public_contact_email: string | null } | null
-  if (thread?.customer_id === user.id && shop?.public_contact_email) {
-    const emailSent = await sendChatNotification({
-      to: shop.public_contact_email,
-      recipient: 'vendor',
-      shopName: shop.name,
-      threadId: parsed.data.threadId,
-      message: parsed.data.body,
-    })
-    if (!emailSent) warning = 'Your message was sent, but the shop’s email alert could not be delivered.'
+  if (thread?.customer_id === user.id) {
+    const { data: notificationTarget, error: targetError } = await supabase
+      .rpc('get_vendor_chat_notification_target', { p_thread_id: parsed.data.threadId })
+      .maybeSingle()
+    if (targetError) {
+      console.error('[chat] vendor notification preference lookup failed:', targetError.message)
+      warning = 'Your message was sent, but the shop email alert could not be checked.'
+    } else if (notificationTarget?.recipient_email) {
+      const emailSent = await sendChatNotification({
+        to: notificationTarget.recipient_email,
+        recipient: 'vendor',
+        shopName: notificationTarget.shop_name,
+        threadId: parsed.data.threadId,
+        message: parsed.data.body,
+      })
+      if (!emailSent) warning = 'Your message was sent, but the shop’s email alert could not be delivered.'
+    }
   } else if (thread?.customer_id !== user.id && thread?.customer_email_notifications && thread.customer_email && shop) {
     const emailSent = await sendChatNotification({
       to: thread.customer_email,

@@ -6,6 +6,7 @@ import { signOutAction } from '@/features/auth/actions'
 import { getCurrentUser } from '@/lib/auth'
 import { getStorefrontForOwner } from '@/lib/data/storefronts'
 import { getSiteUrl } from '@/lib/site'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Create your shop',
@@ -29,11 +30,14 @@ export default async function OnboardingPage() {
     <div className="min-h-dvh">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
         <Wordmark href="/" />
-        <form action={signOutAction}>
-          <button type="submit" className="btn btn-outline">
-            Log out
-          </button>
-        </form>
+        <div className="flex items-center gap-3">
+          <Link href="/settings" className="text-sm font-semibold underline underline-offset-4">Settings</Link>
+          <form action={signOutAction}>
+            <button type="submit" className="btn btn-outline">
+              Log out
+            </button>
+          </form>
+        </div>
       </header>
 
       <main id="main" className="mx-auto w-full max-w-6xl px-5 pb-20 pt-6 sm:px-8 sm:pt-10">

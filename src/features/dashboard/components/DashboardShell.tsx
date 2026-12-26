@@ -1,6 +1,6 @@
 'use client'
 
-import { ExternalLink, LayoutDashboard, LogOut, MessageCircle, Package, Share2, Store } from 'lucide-react'
+import { ExternalLink, LayoutDashboard, LogOut, MessageCircle, Package, Settings, Share2, Store } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -62,7 +62,7 @@ export function DashboardShell({ children, userEmail, unreadMessageCount, storef
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-ink px-5 py-6 text-cream lg:flex">
+      <aside className="brand-dark-surface sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-ink px-5 py-6 text-cream lg:flex">
         <div className="px-2">
           <Wordmark href="/dashboard" tone="light" />
         </div>
@@ -112,6 +112,13 @@ export function DashboardShell({ children, userEmail, unreadMessageCount, storef
         </nav>
 
         <div className="mt-auto space-y-3 pt-8">
+          <Link
+            href="/settings"
+            className="flex min-h-12 items-center gap-3 rounded-full px-4 text-sm font-semibold text-cream/65 transition-colors hover:bg-cream/[0.07] hover:text-cream"
+          >
+            <Settings aria-hidden="true" size={18} />
+            Account settings
+          </Link>
           <a
             href={publicPath}
             target="_blank"
@@ -141,6 +148,9 @@ export function DashboardShell({ children, userEmail, unreadMessageCount, storef
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-paper/90 px-5 py-3 backdrop-blur-md lg:hidden">
           <Wordmark href="/dashboard" />
           <div className="flex items-center gap-1.5">
+            <Link href="/settings" aria-label="Account settings" title="Account settings" className="icon-btn">
+              <Settings aria-hidden="true" size={17} />
+            </Link>
             <a
               href={publicPath}
               target="_blank"

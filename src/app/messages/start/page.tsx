@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { StartChatForm } from '@/features/chat/components/StartChatForm'
 import { getCurrentUser } from '@/lib/auth'
 import { getPublicStorefrontBySlug } from '@/lib/data/storefronts'
-import { Wordmark } from '@/components/Wordmark'
+import { CustomerShell } from '@/features/customer/components/CustomerShell'
 
 export const metadata: Metadata = {
   title: 'Start a conversation',
@@ -29,15 +29,16 @@ export default async function StartChatPage({
   }
 
   return (
-    <main id="main" className="mx-auto min-h-dvh max-w-xl px-5 py-6 sm:px-8">
-      <Wordmark href="/" />
-      <h1 className="display mt-10 text-[2.2rem]">Start a chat</h1>
-      <p className="mt-2 text-sm text-muted">
-        Your conversation stays in Urua. The shop sees your account email so it can identify your inquiry.
-      </p>
-      <div className="mt-7">
-        <StartChatForm slug={shop.slug} productId={params.product} shopName={shop.name} />
-      </div>
-    </main>
+    <CustomerShell>
+      <main id="main" className="mx-auto min-h-[calc(100dvh-68px)] max-w-xl px-5 py-8 sm:px-8">
+        <h1 className="display text-[2.2rem]">Start a chat</h1>
+        <p className="mt-2 text-sm text-muted">
+          Your conversation stays in Urua. The shop sees your account email so it can identify your inquiry.
+        </p>
+        <div className="mt-7">
+          <StartChatForm slug={shop.slug} productId={params.product} shopName={shop.name} />
+        </div>
+      </main>
+    </CustomerShell>
   )
 }

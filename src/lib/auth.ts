@@ -40,3 +40,12 @@ export async function getVendorSession(): Promise<{ user: User; storefront: Stor
   const storefront = await getStorefrontForOwner(user.id)
   return { user, storefront }
 }
+
+/** Existing shops take precedence; vendor-intent accounts without a shop resume onboarding. */
+export async function getAccountHomePath(user: User): Promise<string> {
+  const storefront = await getStorefrontForOwner(user.id)
+  if (storefront || user.user_metadata?.account_type === 'vendor') {
+    return storefront ? '/dashboard' : '/onboarding'
+  }
+  return '/marketplace'
+}

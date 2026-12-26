@@ -433,6 +433,49 @@
   }
 }
 
+.brand-dark-surface {
+  --color-ink: #191713;
+  --color-ink-soft: #2b2823;
+  --color-cream: #fffdf8;
+  --color-muted: #aaa397;
+  color: #fffdf8;
+}
+
+.marketplace-market {
+  --color-paper: #f4efe3;
+  --color-paper-deep: #e9dfce;
+  --color-cream: #fffaf1;
+  --color-ink: #28453a;
+  --color-ink-soft: #344f43;
+  --color-muted: #5d6b61;
+  --color-line: #ded5c4;
+  --color-line-strong: #b8aa92;
+  --market-bg: #f4efe3;
+  --market-surface: #fffaf1;
+  --market-accent: #b95335;
+  --background: #f4efe3;
+  --foreground: #28453a;
+  --card: #fffaf1;
+  --card-foreground: #28453a;
+  --popover: #fffaf1;
+  --popover-foreground: #28453a;
+  --primary: #28453a;
+  --primary-foreground: #fffaf1;
+  --secondary: #e9dfce;
+  --secondary-foreground: #28453a;
+  --muted-foreground: #5d6b61;
+  --accent: #e9dfce;
+  --accent-foreground: #28453a;
+  --border: #ded5c4;
+  --input: #b8aa92;
+  background: var(--market-bg);
+  color: var(--color-ink);
+}
+
+.marketplace-heading {
+  font-family: "Iowan Old Style", "Baskerville", "Palatino Linotype", Georgia, serif;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -479,6 +522,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.875rem;
   --background: #f4f0e7;
   --foreground: #191713;
@@ -500,4 +544,165 @@
   --shop-accent: #1d1b18;
   --shop-accent-soft: #efebe3;
   --shop-on-accent: #fffdf8;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-paper: #111510;
+  --color-paper-deep: #1b211a;
+  --color-cream: #1b211b;
+  --color-ink: #eef2e9;
+  --color-ink-soft: #d8dfd3;
+  --color-muted: #adb6a9;
+  --color-line: #343d34;
+  --color-line-strong: #596459;
+  --color-success: #83d5a8;
+  --color-success-soft: #1b3428;
+  --color-danger: #ff948b;
+  --color-danger-soft: #3b211f;
+  --background: #111510;
+  --foreground: #eef2e9;
+  --card: #1b211b;
+  --card-foreground: #eef2e9;
+  --popover: #1b211b;
+  --popover-foreground: #eef2e9;
+  --primary: #c8f36b;
+  --primary-foreground: #191713;
+  --secondary: #283028;
+  --secondary-foreground: #eef2e9;
+  --muted-foreground: #adb6a9;
+  --accent: #303a30;
+  --accent-foreground: #eef2e9;
+  --destructive: #ff948b;
+  --border: #343d34;
+  --input: #596459;
+  --ring: #c8f36b;
+  --shop-accent: #eef2e9;
+  --shop-accent-soft: #2b332b;
+  --shop-on-accent: #191713;
+}
+
+:root.dark .brand-dark-surface {
+  --color-muted: #aaa397;
+}
+
+:root.dark .bg-ink.text-cream,
+:root.dark .bg-ink.text-cream\/90,
+:root.dark .bg-ink.text-cream\/75,
+:root.dark .bg-ink.text-cream\/60,
+:root.dark .bg-ink.text-cream\/55,
+:root.dark .bg-ink.text-cream\/45,
+:root.dark .bg-ink.text-cream\/40,
+:root.dark .bg-ink.text-cream\/35 {
+  background-color: #191713;
+  color: #fffdf8;
+}
+
+:root.dark .bg-ink.text-lime {
+  background-color: #191713;
+  color: #c8f36b;
+}
+
+:root.dark [class~="bg-ink"] {
+  --color-ink: #191713;
+  --color-ink-soft: #2b2823;
+  --color-cream: #fffdf8;
+  background-color: #191713;
+}
+
+:root.dark [class~="bg-ink/50"],
+:root.dark [class~="bg-ink/80"],
+:root.dark [class~="bg-ink/90"] {
+  --color-ink: #191713;
+  --color-cream: #fffdf8;
+  background-color: rgba(25, 23, 19, 0.8);
+}
+
+:root.dark [class~="bg-lime"] {
+  --color-ink: #191713;
+}
+
+:root.dark .bg-lime.text-ink {
+  color: #191713;
+}
+
+:root.dark .marketplace-market {
+  --color-paper: #151c17;
+  --color-paper-deep: #202a22;
+  --color-cream: #1c261f;
+  --color-ink: #ecf1e8;
+  --color-ink-soft: #d6e0d4;
+  --color-muted: #aab7aa;
+  --color-line: #354339;
+  --color-line-strong: #5b6a5e;
+  --market-bg: #151c17;
+  --market-surface: #1c261f;
+  --market-accent: #f09370;
+  --background: #151c17;
+  --foreground: #ecf1e8;
+  --card: #1c261f;
+  --card-foreground: #ecf1e8;
+  --popover: #1c261f;
+  --popover-foreground: #ecf1e8;
+  --primary: #ecf1e8;
+  --primary-foreground: #151c17;
+  --secondary: #202a22;
+  --secondary-foreground: #ecf1e8;
+  --muted-foreground: #aab7aa;
+  --accent: #202a22;
+  --accent-foreground: #ecf1e8;
+  --border: #354339;
+  --input: #5b6a5e;
+}
+
+:root.dark .btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:root.dark .btn-primary:hover:not(:disabled) {
+  background: #dcebc8;
+}
+
+:root.dark .btn-danger {
+  background: #a32f2a;
+  color: #fff;
+}
+
+:root.dark .field-input::placeholder {
+  color: #aab3a6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+    --color-paper: #111510;
+    --color-paper-deep: #1b211a;
+    --color-cream: #1b211b;
+    --color-ink: #eef2e9;
+    --color-ink-soft: #d8dfd3;
+    --color-muted: #adb6a9;
+    --color-line: #343d34;
+    --color-line-strong: #596459;
+    --color-success: #83d5a8;
+    --color-success-soft: #1b3428;
+    --color-danger: #ff948b;
+    --color-danger-soft: #3b211f;
+    --background: #111510;
+    --foreground: #eef2e9;
+    --card: #1b211b;
+    --card-foreground: #eef2e9;
+    --popover: #1b211b;
+    --popover-foreground: #eef2e9;
+    --primary: #c8f36b;
+    --primary-foreground: #191713;
+    --secondary: #283028;
+    --secondary-foreground: #eef2e9;
+    --muted-foreground: #adb6a9;
+    --accent: #303a30;
+    --accent-foreground: #eef2e9;
+    --destructive: #ff948b;
+    --border: #343d34;
+    --input: #596459;
+    --ring: #c8f36b;
+  }
 }
