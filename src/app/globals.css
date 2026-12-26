@@ -71,6 +71,18 @@
   }
 }
 
+@keyframes logo-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
 @layer base {
   *,
   ::before,
@@ -431,6 +443,11 @@
   .safe-bottom {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
+
+  .loading-wordmark {
+    transform-origin: left center;
+    animation: logo-breathe 1.5s ease-in-out infinite;
+  }
 }
 
 .brand-dark-surface {
@@ -484,6 +501,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .loading-wordmark {
+    animation: none !important;
   }
 }
 
@@ -618,12 +639,22 @@
   background-color: rgba(25, 23, 19, 0.8);
 }
 
-:root.dark [class~="bg-lime"] {
+:root.dark .lime-cta {
   --color-ink: #191713;
+  --color-cream: #fffdf8;
+  color: #191713;
+}
+
+:root.dark .lime-cta .btn-primary:hover:not(:disabled) {
+  background: #2b2823;
 }
 
 :root.dark .bg-lime.text-ink {
   color: #191713;
+}
+
+:root.dark [class~="bg-shop-soft"] {
+  background-color: color-mix(in srgb, var(--shop-accent) 24%, var(--color-paper));
 }
 
 :root.dark .marketplace-market {

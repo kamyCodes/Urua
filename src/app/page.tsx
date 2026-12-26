@@ -635,7 +635,7 @@ export default function LandingPage() {
 
         {/* Final call to action */}
         <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-          <div className="relative overflow-hidden rounded-[36px] bg-lime px-6 py-12 text-center sm:px-10 sm:py-16">
+          <div className="lime-cta relative overflow-hidden rounded-[36px] bg-lime px-6 py-12 text-center sm:px-10 sm:py-16">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -left-16 -top-20 h-56 w-56 rounded-full border-[32px] border-ink/[0.07]"

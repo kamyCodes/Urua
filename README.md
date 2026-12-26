@@ -12,6 +12,7 @@ Built for accessory sellers in Uyo first. Web only, mobile first, light on small
 - **Product management**: add, edit, reorder, hide, delete, switch in stock or sold out, and manage up to six photos per product.
 - **Dashboard**: total shop views, views for the last seven days (one simple chart), and WhatsApp taps per product. A signed-in owner’s own shop and product page views are excluded.
 - **Marketplace**: a photo-led, searchable product and shop discovery experience with categories, service-area filters, and sorting. Vendors select a category for each product.
+- **Branded loading states** with an animated wordmark, marketplace and dashboard skeletons, and reduced-motion support.
 - **In-app customer chat** with persistent customer navigation, read/unread inbox indicators, product-context conversations, and optional email alerts.
 - **Account settings** for display name, theme, password, preferred area, vendor email-alert preferences, and confirmed account deletion.
 - **Storefront trust details**: public service area, delivery or pickup notes, optional public business email, and a customer reporting path.

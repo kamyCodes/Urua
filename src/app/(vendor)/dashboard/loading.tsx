@@ -1,7 +1,9 @@
+import { LoadingBrand } from '@/components/LoadingBrand'
+
 export default function DashboardLoading() {
   return (
-    <div aria-busy="true" aria-live="polite">
-      <span className="sr-only">Loading your dashboard…</span>
+    <div aria-busy="true">
+      <LoadingBrand message="Loading dashboard…" className="mb-6 justify-start" />
       <div className="skeleton h-3 w-24" />
       <div className="skeleton mt-4 h-10 w-56 sm:h-12 sm:w-72" />
       <div className="skeleton mt-3 h-4 w-full max-w-lg" />

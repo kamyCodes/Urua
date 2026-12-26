@@ -1,7 +1,10 @@
+import { LoadingBrand } from '@/components/LoadingBrand'
+
 export default function MarketplaceLoading() {
   return (
-    <div className="marketplace-market min-h-dvh" aria-busy="true" aria-live="polite">
-      <main className="mx-auto max-w-6xl px-5 pb-16 pt-9 sm:px-8 sm:pt-14">
+    <div className="marketplace-market min-h-dvh" aria-busy="true">
+      <main id="main" className="mx-auto max-w-6xl px-5 pb-16 pt-9 sm:px-8 sm:pt-14">
+        <LoadingBrand message="Loading marketplace…" className="mb-7 justify-start" />
         <p className="eyebrow text-muted">Urua · Nigeria</p>
         <h1 className="marketplace-heading mt-2 max-w-3xl text-[2.6rem] font-semibold sm:text-[4.25rem]">
           A local market, always open.
@@ -15,7 +18,6 @@ export default function MarketplaceLoading() {
             className="field-input"
             disabled
           />
-          <p className="mt-2 text-xs text-muted" role="status">Loading local shops and products…</p>
         </div>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
           {Array.from({ length: 8 }, (_, index) => (
