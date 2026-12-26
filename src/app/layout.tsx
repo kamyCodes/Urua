@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import '@fontsource-variable/instrument-sans'
 import './globals.css'
+import { Analytics } from '@vercel/analytics/next'
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, getSiteUrl } from '@/lib/site'
 
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         {children}
         <ServiceWorkerRegister />
+        <Analytics />
       </body>
     </html>
   )
