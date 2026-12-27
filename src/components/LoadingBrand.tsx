@@ -46,11 +46,12 @@ function sampleShape(parts: readonly string[]): ShapeSample {
   let used = 0
 
   paths.forEach((path, shapeIndex) => {
+    const length = lengths[shapeIndex] ?? 0
     const count = shapeIndex === paths.length - 1
       ? POINT_COUNT - used
-      : Math.round((POINT_COUNT * lengths[shapeIndex]) / total)
+      : Math.round((POINT_COUNT * length) / total)
     for (let pointIndex = 0; pointIndex < count; pointIndex++) {
-      const point = path.getPointAtLength(lengths[shapeIndex] * pointIndex / Math.max(1, count - 1))
+      const point = path.getPointAtLength(length * pointIndex / Math.max(1, count - 1))
       points.push([point.x, point.y])
     }
     used += count
