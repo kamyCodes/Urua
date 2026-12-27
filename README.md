@@ -12,7 +12,8 @@ Built for accessory sellers in Uyo first. Web only, mobile first, light on small
 - **Product management**: add, edit, reorder, hide, delete, switch in stock or sold out, and manage up to six photos per product.
 - **Dashboard**: total shop views, views for the last seven days (one simple chart), and WhatsApp taps per product. A signed-in owner’s own shop and product page views are excluded.
 - **Marketplace**: a photo-led, searchable product and shop discovery experience with categories, service-area filters, and sorting. Vendors select a category for each product.
-- **Branded loading states** with an animated wordmark, marketplace and dashboard skeletons, and reduced-motion support.
+- **Branded loading states** with cycling shop, product and conversation illustrations, an indeterminate loading accent, and reduced-motion support.
+- **Branded transactional emails** for chat alerts and support reports, plus a copy-ready Urua signup-confirmation template for Supabase Auth.
 - **In-app customer chat** with persistent customer navigation, read/unread inbox indicators, product-context conversations, and optional email alerts.
 - **Account settings** for display name, theme, password, preferred area, vendor email-alert preferences, and confirmed account deletion.
 - **Storefront trust details**: public service area, delivery or pickup notes, optional public business email, and a customer reporting path.
@@ -91,7 +92,7 @@ npm install
 
    Migration 4 creates the storage bucket and its policies automatically. Migration 5–6 enable chat and customer trust features. Migration 7 adds marketplace categories and discovery. If you prefer the Supabase CLI, link the project and run `supabase db push`.
 
-### 3. Configure Auth URLs and the email template
+### 3. Configure Auth URLs and the signup email template
 
 In Supabase, open **Authentication → URL Configuration**:
 
@@ -103,14 +104,36 @@ In Supabase, open **Authentication → URL Configuration**:
 The confirmation link can take two paths, and `/auth/callback` handles both:
 
 - **Default Supabase template:** lands on `/auth/callback?code=...` and exchanges the PKCE code. This works when the user opens the email in the same browser where they signed up.
-- **Recommended custom template** (works on any device): open **Authentication → Email Templates → Confirm signup** and use a link like:
+- **Recommended branded template** (works on any device): open **Authentication → Email Templates → Confirm signup**. Set the subject to `Confirm your Urua account`, then replace the message body with:
 
   ```html
-  <h2>Confirm your Urua account</h2>
-  <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup&next=/onboarding">Confirm my email</a></p>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0">One quick step to start shopping or open your Urua shop.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;background:#f4f0e7;padding:32px 12px;font-family:Arial,Helvetica,sans-serif;color:#191713">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fffdf8;border:1px solid #e0d9cc;border-radius:20px;overflow:hidden">
+        <tr><td style="padding:22px 28px;background:#191713">
+          <span style="font-size:26px;font-weight:700;letter-spacing:-2px;color:#fffdf8">urua<span style="color:#c8f36b">.</span></span>
+          <div style="margin-top:4px;font-size:12px;letter-spacing:1px;color:#c8c2b6">YOUR SHOP. ONE LINK.</div>
+        </td></tr>
+        <tr><td style="padding:32px 28px 12px">
+          <h1 style="margin:0 0 14px;font-size:25px;line-height:1.25">Confirm your email</h1>
+          <p style="margin:0;font-size:15px;line-height:1.65;color:#4d493f">You’re one step away. Confirm this email address to finish creating your Urua account.</p>
+        </td></tr>
+        <tr><td style="padding:20px 28px 8px">
+          <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=signup&amp;next=/onboarding" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#191713;color:#fffdf8;font-size:15px;font-weight:700;text-decoration:none">Confirm my email</a>
+        </td></tr>
+        <tr><td style="padding:12px 28px 30px;font-size:13px;line-height:1.6;color:#6b6458">
+          If the button doesn’t work, copy this link into your browser:<br>
+          <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=signup&amp;next=/onboarding" style="color:#191713;word-break:break-all">{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=signup&amp;next=/onboarding</a>
+          <p style="margin:18px 0 0">If you didn’t create a Urua account, you can ignore this email.</p>
+        </td></tr>
+        <tr><td style="padding:18px 28px;border-top:1px solid #e0d9cc;font-size:12px;color:#6b6458">Urua · Your shop. One link.</td></tr>
+      </table>
+    </td></tr>
+  </table>
   ```
 
-  This calls `verifyOtp` on our callback route. The callback preserves the selected shopper or seller path, including a shopper's pending conversation, from signup metadata. Make sure **Site URL** is your real domain so `{{ .SiteURL }}` points to it.
+  This calls `verifyOtp` on our callback route. The callback preserves the selected shopper or seller path, including a shopper's pending conversation, from signup metadata. Make sure **Site URL** is your real domain so `{{ .SiteURL }}` points to it. Keep the `token_hash`, `type`, and `next` query parameters intact when editing the template.
 
 For first tests you can turn off **Confirm email** under **Authentication → Providers → Email**. Sign-up then goes straight to the marketplace for shoppers or shop setup for sellers. Turn confirmation back on before launch.
 
