@@ -93,10 +93,11 @@ function MorphingMark() {
         ] as Point
       })
 
-      let data = `M${fixed(points[0][0])} ${fixed(points[0][1])}`
+      const first = points[0] ?? [0, 0]
+      let data = `M${fixed(first[0])} ${fixed(first[1])}`
       for (let index = 0; index < POINT_COUNT - 1; index++) {
-        const [x, y] = points[index]
-        const [nextX, nextY] = points[index + 1]
+        const [x, y] = points[index] ?? [0, 0]
+        const [nextX, nextY] = points[index + 1] ?? [x, y]
         const gap =
           (from.breaks.has(index) ? 1 - ease(progress) : 0) +
           (to.breaks.has(index) ? ease(progress) : 0)
@@ -115,12 +116,15 @@ function MorphingMark() {
 
     const drawReduced = () => {
       const word = samples[0]
-      let data = `M${fixed(word.points[0][0])} ${fixed(word.points[0][1])}`
+      if (!word) return
+      const first = word.points[0] ?? [0, 0]
+      let data = `M${fixed(first[0])} ${fixed(first[1])}`
       for (let index = 0; index < POINT_COUNT - 1; index++) {
+        const next = word.points[index + 1] ?? first
         if (word.breaks.has(index)) {
-          data += `M${fixed(word.points[index + 1][0])} ${fixed(word.points[index + 1][1])}`
+          data += `M${fixed(next[0])} ${fixed(next[1])}`
         } else {
-          data += `L${fixed(word.points[index + 1][0])} ${fixed(word.points[index + 1][1])}`
+          data += `L${fixed(next[0])} ${fixed(next[1])}`
         }
       }
       pathRef.current?.setAttribute('d', data)
