@@ -12,7 +12,7 @@ Built for accessory sellers in Uyo first. Web only, mobile first, light on small
 - **Product management**: add, edit, reorder, hide, delete, switch in stock or sold out, and manage up to six photos per product.
 - **Dashboard**: total shop views, views for the last seven days (one simple chart), and WhatsApp taps per product. A signed-in owner’s own shop and product page views are excluded.
 - **Marketplace**: a photo-led, searchable product and shop discovery experience with categories, service-area filters, and sorting. Vendors select a category for each product.
-- **Branded loading states** with cycling shop, product and conversation illustrations, an indeterminate loading accent, and reduced-motion support.
+- **Exact branded morph loading state** based on the Urua SVG mark, with text hidden unless loading lasts longer than eight seconds and reduced-motion support.
 - **Branded transactional emails** for chat alerts and support reports, plus a copy-ready Urua signup-confirmation template for Supabase Auth.
 - **In-app customer chat** with persistent customer navigation, read/unread inbox indicators, product-context conversations, and optional email alerts.
 - **Account settings** for display name, theme, password, preferred area, vendor email-alert preferences, and confirmed account deletion.

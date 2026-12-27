@@ -4,7 +4,7 @@ export default function MarketplaceLoading() {
   return (
     <div className="marketplace-market min-h-dvh" aria-busy="true">
       <main id="main" className="mx-auto max-w-6xl px-5 pb-16 pt-9 sm:px-8 sm:pt-14">
-        <LoadingBrand message="Loading marketplace…" className="loading-brand--compact mb-7" />
+        <LoadingBrand message="Loading marketplace…" />
         <p className="eyebrow text-muted">Urua · Nigeria</p>
         <h1 className="marketplace-heading mt-2 max-w-3xl text-[2.6rem] font-semibold sm:text-[4.25rem]">
           A local market, always open.

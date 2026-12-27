@@ -498,183 +498,52 @@
   }
 
   .loading-screen {
-    background-color: var(--color-paper);
-    background-image:
-      radial-gradient(color-mix(in srgb, var(--color-ink) 8%, transparent) 0.7px, transparent 0.7px),
-      radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--color-cream) 82%, transparent), transparent 68%);
-    background-position: 0 0, center;
-    background-size: 5px 5px, 100% 100%;
+    min-height: 100dvh;
+    background: #191713;
   }
 
   .loading-brand {
-    width: min(100%, 400px);
-    min-height: 390px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2rem 1.75rem 1.25rem;
-    border: 1px solid var(--color-line);
-    border-radius: 3px;
-    background: var(--color-cream);
-    box-shadow: 0 14px 34px rgba(25, 23, 19, 0.12);
-    color: var(--color-ink);
-    text-align: center;
-  }
-
-  .loading-brand--screen {
-    min-height: 430px;
-    padding: 2.25rem 2rem 1.5rem;
-  }
-
-  .loading-brand--compact {
-    min-height: 340px;
-    margin-inline: auto;
-  }
-
-  .loading-brand__eyebrow {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: 0.62rem;
-    font-weight: 650;
-    letter-spacing: 0.17em;
-    text-transform: uppercase;
-  }
-
-  .loading-brand__morph-stage {
-    position: relative;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
     width: 100%;
-    height: 220px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    min-height: 300px;
+    background: #191713;
+  }
+
+  .loading-screen .loading-brand {
+    min-height: 100dvh;
   }
 
   .loading-morph {
-    width: 116px;
-    height: 116px;
+    display: block;
+    width: min(72vw, 300px);
+    height: auto;
     overflow: visible;
   }
 
-  .loading-morph__main,
-  .loading-morph__detail {
-    stroke: var(--color-ink);
-    stroke-width: 2.2;
+  .loading-morph__path {
+    fill: none;
+    stroke: #c8f36b;
+    stroke-width: 7.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  .loading-morph__main {
-    animation: loading-main-morph 12s ease-in-out infinite;
-  }
-
-  .loading-morph__detail {
-    animation: loading-detail-morph 12s ease-in-out infinite;
-  }
-
   .loading-morph__dot {
-    fill: var(--color-lime);
+    fill: #fffdf8;
     opacity: 0;
-    transform-origin: 70px 70px;
-    animation: loading-logo-label 12s ease-in-out infinite;
   }
 
-  .loading-brand__morph-label {
+  .loading-brand__wait-message {
     position: absolute;
-    bottom: 18px;
+    bottom: max(2rem, env(safe-area-inset-bottom));
     margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.45rem;
-    font-weight: 700;
-    letter-spacing: -0.04em;
+    color: #fffdf8;
+    font-size: 0.875rem;
   }
-
-  .loading-brand__morph-label--shops {
-    animation: loading-shops-label 12s ease-in-out infinite;
-  }
-
-  .loading-brand__morph-label--products {
-    opacity: 0;
-    animation: loading-products-label 12s ease-in-out infinite;
-  }
-
-  .loading-brand__morph-label--chat {
-    opacity: 0;
-    animation: loading-chat-label 12s ease-in-out infinite;
-  }
-
-  .loading-brand__morph-logo {
-    position: absolute;
-    bottom: 18px;
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 750;
-    line-height: 1;
-    letter-spacing: -0.07em;
-    opacity: 0;
-    animation: loading-logo-label 12s ease-in-out infinite;
-  }
-
-  .loading-brand__morph-logo span {
-    display: inline-block;
-    width: 0.28rem;
-    height: 0.28rem;
-    margin-left: 0.1rem;
-    border-radius: 50%;
-    background: var(--color-lime);
-  }
-
-  .loading-brand__message {
-    margin: 0.1rem 0 0;
-    color: var(--color-muted);
-    font-size: 0.78rem;
-  }
-
-  .loading-brand__track {
-    width: min(100%, 140px);
-    height: 3px;
-    margin-top: 0.8rem;
-    overflow: hidden;
-    background: var(--color-line);
-  }
-
-  .loading-brand__track span {
-    display: block;
-    width: 32%;
-    height: 100%;
-    background: #c8f36b;
-    animation: loading-track 1.8s ease-in-out infinite;
-  }
-
-  .loading-brand__footer {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: auto;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--color-line);
-    color: var(--color-muted);
-    font-size: 0.68rem;
-  }
-
-  .loading-brand__wordmark {
-    display: inline-flex;
-    align-items: baseline;
-    color: var(--color-ink);
-    font-size: 1.2rem;
-    font-weight: 750;
-    letter-spacing: -0.07em;
-  }
-
-  .loading-brand__dot {
-    width: 0.28rem;
-    height: 0.28rem;
-    margin-left: 0.1rem;
-    border-radius: 50%;
-    background: #c8f36b;
-  }
-
 }
 
 .brand-dark-surface {
@@ -735,17 +604,6 @@
     transform: translateX(0);
   }
 
-  .loading-brand__morph-label,
-  .loading-morph__dot,
-  .loading-morph animate {
-    display: none;
-  }
-
-  .loading-brand__morph-logo {
-    opacity: 1;
-    transform: none;
-    animation: none !important;
-  }
 }
 
 /*
