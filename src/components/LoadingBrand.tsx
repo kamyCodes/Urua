@@ -81,13 +81,15 @@ function MorphingMark() {
       const dot = dotRef.current
       if (!path || !dot) return
 
-      const from = samples[fromIndex]
-      const to = samples[toIndex]
+      const from = samples[fromIndex] ?? samples[0]
+      const to = samples[toIndex] ?? samples[0]
+      if (!from || !to) return
       const points = from.points.map((point, index) => {
         const amount = spring(clamp((progress - (0.18 * index) / POINT_COUNT) / 0.82))
+        const target: Point = to.points[index] ?? [point[0], point[1]]
         return [
-          point[0] + (to.points[index][0] - point[0]) * amount,
-          point[1] + (to.points[index][1] - point[1]) * amount,
+          point[0] + (target[0] - point[0]) * amount,
+          point[1] + (target[1] - point[1]) * amount,
         ] as Point
       })
 
