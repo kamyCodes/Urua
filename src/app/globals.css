@@ -585,6 +585,13 @@
   color: var(--color-ink);
 }
 
+.marketplace-page {
+  --market-surface: #fffdf8;
+  --market-accent: #a4402a;
+  --market-accent-strong: #191713;
+  background: var(--market-surface);
+}
+
 .marketplace-heading {
   font-family: "Iowan Old Style", "Baskerville", "Palatino Linotype", Georgia, serif;
 }
@@ -784,6 +791,13 @@
   --input: #5b6a5e;
 }
 
+:root.dark .marketplace-page {
+  --market-surface: #111510;
+  --market-accent: #c8f36b;
+  --market-accent-strong: #eef2e9;
+  background: var(--market-surface);
+}
+
 :root.dark .btn-outline:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.07);
 }
@@ -833,5 +847,11 @@
     --border: #343d34;
     --input: #596459;
     --ring: #c8f36b;
+  }
+
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .marketplace-page {
+    --market-surface: #111510;
+    --market-accent: #c8f36b;
+    --market-accent-strong: #eef2e9;
   }
 }
