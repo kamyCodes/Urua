@@ -114,11 +114,11 @@ export function DraftStoreBuilder({ resume = false, userId }: DraftStoreBuilderP
     try {
       const processed = await processPhoto(file)
       if (productUrlRef.current) URL.revokeObjectURL(productUrlRef.current)
-      const preview = URL.createObjectURL(processed.blob)
+      const preview = URL.createObjectURL(processed.lg.blob)
       productUrlRef.current = preview
       setDraft((current) => ({
         ...current,
-        productImage: processed.blob,
+        productImage: processed.lg.blob,
         productImageName: file.name,
         uploadedProductImages: null,
       }))
