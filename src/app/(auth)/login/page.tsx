@@ -4,7 +4,7 @@ import { AuthShell } from '@/features/auth/components/AuthShell'
 import { LogInForm } from '@/features/auth/components/LogInForm'
 import { SetupNotice } from '@/features/auth/components/SetupNotice'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
-import { safeNextPath } from '@/lib/utils'
+import { allowlistedNextPath } from '@/lib/redirects'
 import { getAccountHomePath, getCurrentUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 
@@ -21,7 +21,7 @@ interface LoginPageProps {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams
   const configured = isSupabaseConfigured()
-  const next = params.next ? safeNextPath(params.next) : ''
+  const next = allowlistedNextPath(params.next, '')
   const isCustomerNext =
     params.kind === 'customer' ||
     next.startsWith('/messages') ||

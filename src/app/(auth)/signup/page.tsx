@@ -3,7 +3,7 @@ import { AuthShell } from '@/features/auth/components/AuthShell'
 import { SetupNotice } from '@/features/auth/components/SetupNotice'
 import { SignUpForm } from '@/features/auth/components/SignUpForm'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
-import { safeNextPath } from '@/lib/utils'
+import { allowlistedNextPath } from '@/lib/redirects'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default async function SignUpPage({
 }) {
   const params = await searchParams
   const customerIntent = params.kind === 'customer'
-  const next = safeNextPath(params.next, customerIntent ? '/marketplace' : '/onboarding')
+  const next = allowlistedNextPath(params.next, customerIntent ? '/marketplace' : '/onboarding')
 
   if (!isSupabaseConfigured()) {
     return (

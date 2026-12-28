@@ -7,6 +7,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { getStorefrontForOwner } from '@/lib/data/storefronts'
 import { getSiteUrl } from '@/lib/site'
 import Link from 'next/link'
+import { DraftStoreBuilder } from '@/features/onboarding/components/DraftStoreBuilder'
 
 export const metadata: Metadata = {
   title: 'Create your shop',
@@ -17,12 +18,20 @@ export const metadata: Metadata = {
 // Onboarding reads the signed-in vendor's session, so it must never be prerendered at build time.
 export const dynamic = 'force-dynamic'
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ resume?: string }>
+}) {
   const user = await getCurrentUser()
   if (!user) redirect('/login?next=/onboarding')
 
   const existing = await getStorefrontForOwner(user.id)
   if (existing) redirect('/dashboard')
+  const params = await searchParams
+  if (params.resume === '1') {
+    return <DraftStoreBuilder resume userId={user.id} />
+  }
 
   const siteHost = getSiteUrl().replace(/^https?:\/\//, '')
 

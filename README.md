@@ -8,6 +8,7 @@ Built for accessory sellers in Uyo first. Web only, mobile first, light on small
 
 - **Landing page** with a live storefront mockup, how it works, and sign-up calls to action.
 - **Shopper and seller accounts** with email and password (Supabase Auth). Shoppers can open a shop later on the same account.
+- **Goal-led onboarding** with a public marketplace preview and an IndexedDB-backed store draft that survives refreshes.
 - **Storefront setup**: shop name, unique URL-safe slug, short bio, Nigerian WhatsApp number, optional logo and one of six accent colours.
 - **Product management**: add, edit, reorder, hide, delete, switch in stock or sold out, and manage up to six photos per product.
 - **Dashboard**: total shop views, views for the last seven days (one simple chart), and WhatsApp taps per product. A signed-in owner’s own shop and product page views are excluded.

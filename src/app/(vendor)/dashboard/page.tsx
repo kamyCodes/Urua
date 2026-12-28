@@ -104,6 +104,43 @@ export default async function OverviewPage({ searchParams }: OverviewPageProps) 
         </div>
       ) : null}
 
+      {(!shop.name || !shop.slug || products.length === 0) ? (
+        <section aria-labelledby="setup-progress-title" className="mt-5 rounded-[24px] border border-line bg-cream p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="eyebrow text-muted">Setup progress</p>
+              <h2 id="setup-progress-title" className="mt-2 text-lg font-semibold">Here&apos;s what&apos;s holding you up</h2>
+              <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+                <li className="flex items-center gap-2">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-success-soft text-success">✓</span>
+                  Store name and link saved
+                </li>
+                {products.length > 0 ? (
+                  <li className="flex items-center gap-2">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-success-soft text-success">✓</span>
+                    First product added
+                  </li>
+                ) : (
+                  <li className="flex items-center gap-2 text-muted">
+                    <span className="h-5 w-5 rounded-full border border-line" />
+                    First product not added
+                  </li>
+                )}
+              </ul>
+            </div>
+            {products.length === 0 ? (
+              <Link href="/dashboard/products/new" className="btn btn-primary shrink-0">
+                Add first product
+              </Link>
+            ) : (
+              <Link href="/dashboard/storefront" className="btn btn-outline shrink-0">
+                Review store details
+              </Link>
+            )}
+          </div>
+        </section>
+      ) : null}
+
       <section aria-label="Shop numbers" className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total shop views"

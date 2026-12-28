@@ -5,7 +5,8 @@ import type { AuthState } from '@/features/auth/types'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getSiteUrl } from '@/lib/site'
-import { firstError, safeNextPath } from '@/lib/utils'
+import { firstError } from '@/lib/utils'
+import { allowlistedNextPath } from '@/lib/redirects'
 import { logInSchema, signUpSchema } from '@/lib/validation/auth'
 
 function isRateLimit(error: { status?: number; code?: string; message?: string }): boolean {
@@ -49,7 +50,7 @@ export async function signUpAction(formData: FormData): Promise<AuthState> {
   const siteUrl = getSiteUrl()
   const intent = formData.get('intent') === 'customer' ? 'customer' : 'vendor'
   const nextValue = formData.get('next')
-  const next = safeNextPath(
+  const next = allowlistedNextPath(
     typeof nextValue === 'string' ? nextValue : null,
     intent === 'customer' ? '/marketplace' : '/onboarding',
   )
@@ -120,7 +121,7 @@ export async function logInAction(formData: FormData): Promise<AuthState> {
 
   const explicitNext = formData.get('next')
   const next = typeof explicitNext === 'string' && explicitNext
-    ? safeNextPath(explicitNext)
+    ? allowlistedNextPath(explicitNext, await getAccountLandingPath(supabase, data.user.id, data.user.user_metadata?.account_type))
     : await getAccountLandingPath(supabase, data.user.id, data.user.user_metadata?.account_type)
   redirect(next)
 }

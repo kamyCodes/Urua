@@ -306,7 +306,7 @@ export default function LandingPage() {
             >
               Log in
             </Link>
-            <Link href="/signup" className="btn btn-primary px-4 text-sm sm:px-5">
+            <Link href="/get-started" className="btn btn-primary px-4 text-sm sm:px-5">
               <span className="sm:hidden">Open shop</span>
               <span className="hidden sm:inline">Get started</span>
             </Link>
@@ -345,7 +345,7 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
-                <Link href="/signup" className="btn btn-primary w-full px-6 text-base min-[440px]:w-auto">
+                <Link href="/get-started" className="btn btn-primary w-full px-6 text-base min-[440px]:w-auto">
                   Create a shop that stays open
                   <ArrowRight aria-hidden="true" size={18} />
                 </Link>

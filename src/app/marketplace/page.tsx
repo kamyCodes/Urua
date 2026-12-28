@@ -117,7 +117,6 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
       preferredArea={preferredArea}
       baseHref={baseHref}
       initialView={view}
-      demoMode={!configured || (productResults.items.length === 0 && shopResults.items.length === 0)}
       showLogout={isCustomer}
     />
   )

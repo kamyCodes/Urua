@@ -18,6 +18,7 @@ export async function middleware(request: NextRequest) {
 
   const isVendorArea = pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding')
   const isCustomerMessages = pathname === '/messages' || pathname.startsWith('/messages/')
+  const isGuestBuilder = pathname === '/get-started' || pathname === '/draft-store'
 
   if (!configured || !url || !anonKey) {
     if (isVendorArea) {
@@ -77,6 +78,33 @@ export async function middleware(request: NextRequest) {
 
   const isAuthPage = pathname === '/login' || pathname === '/signup'
 
+  if (user && isGuestBuilder) {
+    const { data: shop, error: shopError } = await supabase
+      .from('storefronts')
+      .select('id')
+      .eq('owner_id', user.id)
+      .maybeSingle()
+    if (shopError) {
+      console.error('[middleware] account destination lookup failed:', shopError.message)
+      return response
+    }
+    const target = request.nextUrl.clone()
+    target.pathname = shop
+      ? '/dashboard'
+      : pathname === '/draft-store'
+        ? user.user_metadata?.account_type === 'customer'
+          ? '/marketplace'
+          : '/onboarding'
+        : user.user_metadata?.account_type === 'vendor'
+          ? '/onboarding'
+          : '/marketplace'
+    target.search = ''
+    if (pathname === '/draft-store' && target.pathname === '/onboarding') {
+      target.searchParams.set('resume', '1')
+    }
+    return redirectWithCookies(target, response)
+  }
+
   if (!user && (isVendorArea || isCustomerMessages)) {
     const target = request.nextUrl.clone()
     target.pathname = '/login'
@@ -111,5 +139,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/dashboard/:path*', '/onboarding', '/messages/:path*', '/marketplace', '/settings', '/login', '/signup'],
+  matcher: ['/', '/dashboard/:path*', '/onboarding', '/get-started', '/draft-store', '/messages/:path*', '/marketplace', '/settings', '/login', '/signup'],
 }

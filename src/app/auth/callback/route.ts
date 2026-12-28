@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
-import { safeNextPath } from '@/lib/utils'
 import { getAccountHomePath } from '@/lib/auth'
+import { allowlistedNextPath } from '@/lib/redirects'
 
 type OtpType = 'signup' | 'email' | 'magiclink' | 'recovery' | 'invite' | 'email_change'
 const OTP_TYPES = new Set<string>(['signup', 'email', 'magiclink', 'recovery', 'invite', 'email_change'])
@@ -13,7 +13,7 @@ const OTP_TYPES = new Set<string>(['signup', 'email', 'magiclink', 'recovery', '
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
-  let next = safeNextPath(searchParams.get('next'), '/marketplace')
+  let next = allowlistedNextPath(searchParams.get('next'), '/marketplace')
 
   const failure = (message: string) =>
     NextResponse.redirect(new URL(`/login?message=${message}&next=${encodeURIComponent(next)}`, origin))
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     const signupNext = userData.user.user_metadata?.signup_next
     if (type === 'signup' && typeof signupNext === 'string' && (next === '/onboarding' || !searchParams.has('next'))) {
       try {
-        next = safeNextPath(decodeURIComponent(signupNext), accountHome)
+        next = allowlistedNextPath(decodeURIComponent(signupNext), accountHome)
       } catch {
         next = accountHome
       }
