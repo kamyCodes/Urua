@@ -78,6 +78,11 @@ export async function CustomerShell({
               </Link>
             </>
           )}
+          <form action={signOutAction} className="md:hidden">
+            <button type="submit" className="min-h-11 rounded-full border border-line px-3 text-xs font-semibold">
+              Log out
+            </button>
+          </form>
           <details className="relative md:hidden">
             <summary className="max-w-32 cursor-pointer truncate rounded-full border border-line px-3 py-2 text-xs font-semibold">
               {displayName}

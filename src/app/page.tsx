@@ -329,24 +329,24 @@ export default function LandingPage() {
               </p>
 
               <h1 className="display mt-6 text-balance text-[2.75rem] sm:text-[3.7rem] lg:text-[4.15rem] xl:text-[4.55rem]">
-                More than a status.{' '}
+                What happens when{' '}
                 <span className="relative inline-block">
                   <span
                     aria-hidden="true"
                     className="absolute inset-x-[-0.08em] bottom-[0.07em] -z-10 h-[0.34em] -rotate-1 rounded-sm bg-lime"
                   />
-                  A shop that stays open.
+                  your Status disappears?
                 </span>
               </h1>
 
               <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted sm:text-lg">
-                Urua gives your accessories one beautiful link to share on WhatsApp. Customers browse your pieces, then
-                tap once to chat with you about the exact one they want.
+                Keep a shop that stays open. Urua gives you one beautiful link to share on WhatsApp, so customers can
+                browse and chat with you long after your post is gone.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
                 <Link href="/signup" className="btn btn-primary w-full px-6 text-base min-[440px]:w-auto">
-                  Open your shop — it&rsquo;s free
+                  Create a shop that stays open
                   <ArrowRight aria-hidden="true" size={18} />
                 </Link>
                 <Link href="/marketplace" className="btn btn-outline w-full px-6 text-base min-[440px]:w-auto">

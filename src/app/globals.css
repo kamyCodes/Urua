@@ -748,6 +748,18 @@
     overflow: visible;
   }
 
+  @media (min-width: 768px) {
+    .loading-morph {
+      width: min(48vw, 360px);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .loading-morph {
+      width: 380px;
+    }
+  }
+
   .loading-morph__path {
     fill: none;
     stroke: #c8f36b;

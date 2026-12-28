@@ -20,6 +20,7 @@ import type {
   ProductMarketplaceSort,
 } from '@/lib/data/marketplace'
 import { responsiveImage } from '@/lib/supabase/storage'
+import { signOutAction } from '@/features/auth/actions'
 
 interface MarketplaceExperienceProps {
   products: MarketplaceProduct[]
@@ -32,7 +33,69 @@ interface MarketplaceExperienceProps {
   preferredArea: string
   baseHref: string
   initialView: 'products' | 'shops'
+  demoMode: boolean
+  showLogout: boolean
 }
+
+const DEMO_PRODUCTS = [
+  {
+    id: 'demo-bag',
+    name: 'Everyday Leather Tote',
+    description: 'A roomy everyday tote for work, errands and weekend plans.',
+    priceNaira: 38500,
+    category: 'fashion-accessories',
+    image: '/images/bag-800.webp',
+    shopName: 'Aduke Accessories',
+    shopSlug: 'aduke-accessories',
+    area: 'Lagos',
+  },
+  {
+    id: 'demo-earrings',
+    name: 'Hand-finished Earrings',
+    description: 'Lightweight statement earrings handmade in small batches.',
+    priceNaira: 8500,
+    category: 'fashion-accessories',
+    image: '/images/earrings-800.webp',
+    shopName: 'Studio Zuri',
+    shopSlug: 'studio-zuri',
+    area: 'Uyo',
+  },
+  {
+    id: 'demo-sunglasses',
+    name: 'Classic Sunglasses',
+    description: 'Timeless everyday frames for outdoor shopping and weekend trips.',
+    priceNaira: 12000,
+    category: 'fashion-accessories',
+    image: '/images/sunglasses-800.webp',
+    shopName: 'Northline Eyewear',
+    shopSlug: 'northline-eyewear',
+    area: 'Abuja',
+  },
+] as const
+
+const DEMO_SHOPS = [
+  {
+    id: 'demo-aduke',
+    name: 'Aduke Accessories',
+    slug: '',
+    area: 'Lagos',
+    description: 'Everyday bags and accessories made for practical, stylish use.',
+  },
+  {
+    id: 'demo-zuri',
+    name: 'Studio Zuri',
+    slug: '',
+    area: 'Uyo',
+    description: 'Small-batch jewellery and accessories for local shoppers.',
+  },
+  {
+    id: 'demo-northline',
+    name: 'Northline Eyewear',
+    slug: '',
+    area: 'Abuja',
+    description: 'Accessible eyewear and simple accessories for daily wear.',
+  },
+] as const
 
 const HERO_SLIDES = [
   {
@@ -72,6 +135,8 @@ export function MarketplaceExperience({
   preferredArea,
   baseHref,
   initialView,
+  demoMode,
+  showLogout,
 }: MarketplaceExperienceProps) {
   const [heroIndex, setHeroIndex] = useState(0)
   const [view, setView] = useState<'products' | 'shops'>(initialView)
@@ -104,6 +169,23 @@ export function MarketplaceExperience({
     if (sort === 'name') return items.sort((a, b) => a.product.name.localeCompare(b.product.name))
     return items
   }, [filteredProducts, sort])
+
+  const demoProducts = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    const min = Number(minPrice)
+    const max = Number(maxPrice)
+    return DEMO_PRODUCTS.filter((product) => {
+      if (category && product.category !== category) return false
+      if (minPrice && product.priceNaira < min) return false
+      if (maxPrice && product.priceNaira > max) return false
+      if (query) {
+        const text = `${product.name} ${product.description} ${product.shopName} ${product.area}`.toLowerCase()
+        if (!text.includes(query)) return false
+      }
+      if (location && location !== '*' && product.area.toLowerCase() !== location.toLowerCase()) return false
+      return true
+    })
+  }, [category, location, maxPrice, minPrice, search])
 
   const hero = HERO_SLIDES[heroIndex] ?? HERO_SLIDES[0]!
 
@@ -169,10 +251,34 @@ export function MarketplaceExperience({
           <Link href="/onboarding" className="hidden min-h-11 shrink-0 items-center rounded-full bg-ink px-4 text-sm font-semibold text-cream md:inline-flex">
             Open your own shop
           </Link>
+          {showLogout ? (
+            <form action={signOutAction}>
+              <button type="submit" className="min-h-11 shrink-0 rounded-full border border-line px-3 text-sm font-semibold">
+                Log out
+              </button>
+            </form>
+          ) : null}
         </div>
       </header>
 
       <main id="main" className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-6 sm:px-8">
+        {demoMode ? (
+          <aside
+            role="note"
+            className="flex flex-col gap-2 rounded-[20px] border border-line bg-[var(--market-surface)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <p className="text-sm font-semibold">Demo marketplace preview</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                These are clearly labeled examples so you can preview the experience before the first real listings arrive.
+              </p>
+            </div>
+            <span className="w-fit rounded-full border border-line px-3 py-1 text-xs font-semibold text-[var(--market-accent)]">
+              Sample data
+            </span>
+          </aside>
+        ) : null}
+
         <section aria-label="Featured marketplace collections" className="overflow-hidden rounded-[24px] border border-line bg-[var(--market-surface)] shadow-sm">
           <div key={heroIndex} data-premium-hero className="grid items-center lg:grid-cols-12">
             <div className="flex flex-col gap-4 p-6 lg:col-span-7 lg:p-10">
@@ -261,7 +367,7 @@ export function MarketplaceExperience({
                 aria-current={view === 'products' ? 'page' : undefined}
                 className={`rounded-full px-4 py-2 text-sm font-semibold ${view === 'products' ? 'bg-[var(--market-surface)] shadow-sm' : 'text-muted'}`}
               >
-                Products ({filteredProducts.length})
+                Products ({demoMode ? demoProducts.length : filteredProducts.length})
               </button>
               <button
                 type="button"
@@ -269,11 +375,11 @@ export function MarketplaceExperience({
                 aria-current={view === 'shops' ? 'page' : undefined}
                 className={`rounded-full px-4 py-2 text-sm font-semibold ${view === 'shops' ? 'bg-[var(--market-surface)] shadow-sm' : 'text-muted'}`}
               >
-                Shops ({shops.length})
+                Shops ({demoMode ? DEMO_SHOPS.length : shops.length})
               </button>
             </div>
             <p className="text-sm text-muted">
-              Showing {view === 'products' ? filteredProducts.length : shops.length} {view}
+              Showing {view === 'products' ? (demoMode ? demoProducts.length : filteredProducts.length) : (demoMode ? DEMO_SHOPS.length : shops.length)} {view}
             </p>
             {view === 'products' ? (
               <form action="/marketplace" method="get" className="ml-auto">
@@ -344,7 +450,46 @@ export function MarketplaceExperience({
               </aside>
 
               <div className="min-w-0">
-                {sortedProducts.length > 0 ? (
+                {demoMode ? (
+                  <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {demoProducts.map((product) => (
+                      <li key={product.id}>
+                        <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-[var(--market-surface)]">
+                          <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-paper">
+                            <img
+                              src={product.image}
+                              alt={`${product.name} example listing`}
+                              loading="lazy"
+                              className="h-full w-full object-cover"
+                            />
+                            <span className="absolute left-3 top-3 rounded-full border border-line bg-[var(--market-surface)] px-2.5 py-1 text-xs">
+                              Demo listing
+                            </span>
+                          </div>
+                          <div className="flex flex-1 flex-col gap-2 p-4">
+                            <div className="flex items-start justify-between gap-3">
+                              <h2 className="text-base font-semibold leading-tight">{product.name}</h2>
+                              <span className="shrink-0 font-mono text-sm font-semibold text-[var(--market-accent)]">
+                                {formatNaira(product.priceNaira)}
+                              </span>
+                            </div>
+                            <p className="line-clamp-2 text-sm leading-relaxed text-muted">{product.description}</p>
+                            <div className="mt-auto flex items-center gap-1.5 pt-1 text-xs font-semibold">
+                              <span className="size-2 rounded-full bg-[var(--market-accent)]" aria-hidden="true" />
+                              {product.shopName}
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
+                            <span className="truncate text-xs text-muted">{product.area} · Example shop</span>
+                            <span className="rounded-full border border-line px-3 py-2 text-xs font-semibold text-muted">
+                              Preview only
+                            </span>
+                          </div>
+                        </article>
+                      </li>
+                    ))}
+                  </ul>
+                ) : sortedProducts.length > 0 ? (
                   <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {sortedProducts.map(({ product, shop }, index) => {
                       const cover = product.images[0]
@@ -415,29 +560,45 @@ export function MarketplaceExperience({
             </div>
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {shops.map((shop) => (
+              {(demoMode ? DEMO_SHOPS : shops.map((shop) => ({
+                id: shop.id,
+                name: shop.name,
+                area: shop.serviceArea,
+                description: shop.bio,
+                slug: shop.slug,
+              }))).map((shop) => (
                 <li key={shop.id}>
                   <article className="flex h-full flex-col justify-between gap-4 rounded-[20px] border border-line bg-[var(--market-surface)] p-5">
                     <div>
-                      <Link href={`/s/${shop.slug}`} className="text-lg font-semibold hover:underline">
-                        {shop.name}
-                      </Link>
-                      {shop.serviceArea ? (
+                      {demoMode ? (
+                        <h2 className="text-lg font-semibold">{shop.name}</h2>
+                      ) : (
+                        <Link href={`/s/${shop.slug}`} className="text-lg font-semibold hover:underline">
+                          {shop.name}
+                        </Link>
+                      )}
+                      {shop.area ? (
                         <p className="mt-1 flex items-center gap-1 text-xs text-muted">
                           <MapPin aria-hidden="true" size={13} />
-                          {shop.serviceArea}
+                          {shop.area}
                         </p>
                       ) : null}
                       <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">
-                        {shop.bio || 'Browse the collection and message the vendor directly.'}
+                        {shop.description || 'Browse the collection and message the vendor directly.'}
                       </p>
                     </div>
-                    <Link
-                      href={`/messages/start?slug=${encodeURIComponent(shop.slug)}`}
-                      className="rounded-full border border-line px-4 py-2 text-center text-sm font-semibold"
-                    >
-                      Message shop
-                    </Link>
+                    {demoMode ? (
+                      <span className="rounded-full border border-line px-4 py-2 text-center text-xs font-semibold text-muted">
+                        Demo preview
+                      </span>
+                    ) : (
+                      <Link
+                        href={`/messages/start?slug=${encodeURIComponent(shop.slug)}`}
+                        className="rounded-full border border-line px-4 py-2 text-center text-sm font-semibold"
+                      >
+                        Message shop
+                      </Link>
+                    )}
                   </article>
                 </li>
               ))}
@@ -469,7 +630,37 @@ export function MarketplaceExperience({
           ) : null}
         </section>
 
-        {sortedProducts.length > 0 ? (
+        {demoMode ? (
+          <section className="border-t border-line pt-7">
+            <div className="mb-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Sample drops</p>
+              <h2 className="marketplace-heading mt-1 text-2xl font-semibold">Featured local examples</h2>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {demoProducts.slice(0, 2).map((product) => (
+                <div
+                  key={product.id}
+                  className="grid overflow-hidden rounded-[20px] border border-line bg-[var(--market-surface)] sm:grid-cols-[180px_1fr]"
+                >
+                  <div className="h-44 overflow-hidden bg-paper sm:h-full">
+                    <img src={product.image} alt={`${product.name} demo listing`} loading="lazy" className="h-full w-full object-cover" />
+                  </div>
+                  <div className="flex flex-col justify-between gap-3 p-4">
+                    <div>
+                      <p className="text-xs font-semibold text-[var(--market-accent)]">{product.shopName} · Demo</p>
+                      <h3 className="mt-1 text-base font-semibold">{product.name}</h3>
+                      <p className="mt-1 line-clamp-2 text-sm text-muted">{product.description}</p>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-line pt-3">
+                      <span className="font-mono text-sm font-semibold">{formatNaira(product.priceNaira)}</span>
+                      <span className="text-xs font-semibold text-muted">Preview only</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : sortedProducts.length > 0 ? (
           <section className="border-t border-line pt-7">
             <div className="mb-4">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Freshly listed</p>
