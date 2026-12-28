@@ -329,24 +329,24 @@ export default function LandingPage() {
               </p>
 
               <h1 className="display mt-6 text-balance text-[2.75rem] sm:text-[3.7rem] lg:text-[4.15rem] xl:text-[4.55rem]">
-                What happens when{' '}
+                Are your products easy to find{' '}
                 <span className="relative inline-block">
                   <span
                     aria-hidden="true"
                     className="absolute inset-x-[-0.08em] bottom-[0.07em] -z-10 h-[0.34em] -rotate-1 rounded-sm bg-lime"
                   />
-                  your Status disappears?
+                  when customers need them?
                 </span>
               </h1>
 
               <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted sm:text-lg">
-                Keep a shop that stays open. Urua gives you one beautiful link to share on WhatsApp, so customers can
-                browse and chat with you long after your post is gone.
+                Give every product one clear place to be found. Urua helps customers browse what you sell and start a
+                conversation when they are ready.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
                 <Link href="/get-started" className="btn btn-primary w-full px-6 text-base min-[440px]:w-auto">
-                  Create a shop that stays open
+                  Create a storefront
                   <ArrowRight aria-hidden="true" size={18} />
                 </Link>
                 <Link href="/marketplace" className="btn btn-outline w-full px-6 text-base min-[440px]:w-auto">
