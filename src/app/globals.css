@@ -136,6 +136,89 @@
   }
 }
 
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes premium-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+    filter: blur(7px);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes premium-hero-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes premium-image-enter {
+  0% {
+    opacity: 0;
+    transform: scale(1.055);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @layer base {
   *,
   ::before,
@@ -175,6 +258,20 @@
     color: inherit;
   }
 
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  body main {
+    animation: page-enter 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
   ::selection {
     background: var(--color-lime);
     color: var(--color-ink);
@@ -199,6 +296,133 @@
 }
 
 @layer components {
+  .premium-motion-ready .premium-reveal {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+    filter: blur(7px);
+  }
+
+  .premium-motion-ready .premium-reveal.premium-is-visible {
+    animation: premium-reveal 0.88s cubic-bezier(0.16, 1, 0.3, 1) var(--premium-delay, 0ms) both;
+  }
+
+  .marketplace-page {
+    overflow-x: hidden;
+  }
+
+  .marketplace-page header {
+    box-shadow: 0 1px 0 rgba(25, 23, 19, 0.04);
+  }
+
+  .marketplace-page [data-premium-hero] {
+    animation: premium-hero-enter 0.82s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .marketplace-page [data-premium-hero] img {
+    animation: premium-image-enter 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .card,
+  article,
+  [role="tabpanel"] {
+    transition:
+      transform 220ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 180ms ease,
+      box-shadow 220ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 180ms ease;
+  }
+
+  .marketplace-page > main > * {
+    animation: surface-enter 0.78s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .marketplace-page > main > *:nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  .marketplace-page > main > *:nth-child(3) {
+    animation-delay: 140ms;
+  }
+
+  .marketplace-page > main > *:nth-child(4) {
+    animation-delay: 210ms;
+  }
+
+  .marketplace-page article,
+  .card {
+    will-change: transform;
+  }
+
+  .marketplace-page ul li {
+    animation: surface-enter 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .marketplace-page ul li:nth-child(2) {
+    animation-delay: 45ms;
+  }
+
+  .marketplace-page ul li:nth-child(3) {
+    animation-delay: 90ms;
+  }
+
+  .marketplace-page ul li:nth-child(4) {
+    animation-delay: 135ms;
+  }
+
+  .marketplace-page ul li:nth-child(5) {
+    animation-delay: 180ms;
+  }
+
+  .marketplace-page ul li:nth-child(6) {
+    animation-delay: 225ms;
+  }
+
+  .marketplace-page article:hover,
+  .card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 20px 44px -28px rgba(25, 23, 19, 0.42);
+  }
+
+  .marketplace-page img {
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease;
+  }
+
+  .marketplace-page button:active,
+  .marketplace-page a:active,
+  .btn:active:not(:disabled),
+  .icon-btn:active:not(:disabled) {
+    transition-duration: 90ms;
+    transform: scale(0.965);
+  }
+
+  .marketplace-page [role="tab"] {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .marketplace-page [role="tab"]:active {
+    transform: scale(0.96);
+  }
+
+  [aria-label="Customer navigation"] a {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 180ms ease;
+  }
+
+  [aria-label="Customer navigation"] a:active {
+    transform: translateY(1px) scale(0.97);
+  }
+
+  .safe-bottom {
+    animation: slide-in-right 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
   .display {
     font-weight: 650;
     letter-spacing: -0.045em;
@@ -596,6 +820,32 @@
   font-family: "Iowan Old Style", "Baskerville", "Palatino Linotype", Georgia, serif;
 }
 
+::view-transition-old(root) {
+  animation: 220ms cubic-bezier(0.16, 1, 0.3, 1) both view-transition-out;
+}
+
+::view-transition-new(root) {
+  animation: 620ms cubic-bezier(0.16, 1, 0.3, 1) both view-transition-in;
+}
+
+@keyframes view-transition-out {
+  to {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.995);
+  }
+}
+
+@keyframes view-transition-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -604,6 +854,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .marketplace-page article:hover,
+  .card:hover,
+  .marketplace-page button:active,
+  .marketplace-page a:active,
+  [aria-label="Customer navigation"] a:active {
+    transform: none;
   }
 
   .loading-brand__track span {

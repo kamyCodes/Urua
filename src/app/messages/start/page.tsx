@@ -25,7 +25,7 @@ export default async function StartChatPage({
   const user = await getCurrentUser()
   if (!user) {
     const destination = `/messages/start?slug=${encodeURIComponent(shop.slug)}${params.product ? `&product=${encodeURIComponent(params.product)}` : ''}`
-    redirect(`/signup?kind=customer&next=${encodeURIComponent(destination)}`)
+    redirect(`/login?kind=customer&next=${encodeURIComponent(destination)}`)
   }
 
   return (

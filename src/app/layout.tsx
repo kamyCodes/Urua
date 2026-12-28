@@ -3,6 +3,7 @@ import '@fontsource-variable/instrument-sans'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister'
+import { PremiumPageMotion } from '@/components/PremiumPageMotion'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, getSiteUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -98,6 +99,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         {children}
+        <PremiumPageMotion />
         <ServiceWorkerRegister />
         <Analytics />
       </body>

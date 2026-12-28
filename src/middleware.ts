@@ -81,6 +81,7 @@ export async function middleware(request: NextRequest) {
     const target = request.nextUrl.clone()
     target.pathname = '/login'
     target.search = ''
+    if (isCustomerMessages) target.searchParams.set('kind', 'customer')
     target.searchParams.set('next', `${pathname}${search}`)
     return redirectWithCookies(target, response)
   }

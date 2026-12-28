@@ -28,7 +28,10 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 export async function requireUser(nextPath = '/dashboard'): Promise<User> {
   const user = await getCurrentUser()
   if (!user) {
-    redirect(`/login?next=${encodeURIComponent(nextPath)}`)
+    const kind = nextPath.startsWith('/messages') || nextPath.startsWith('/marketplace')
+      ? '&kind=customer'
+      : ''
+    redirect(`/login?next=${encodeURIComponent(nextPath)}${kind}`)
   }
   return user
 }

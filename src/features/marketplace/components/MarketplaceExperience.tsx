@@ -11,7 +11,7 @@ import {
   Verified,
 } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { formatNaira } from '@/lib/format'
 import { MARKETPLACE_CATEGORIES, marketplaceCategoryLabel } from '@/lib/marketplace'
 import type {
@@ -79,6 +79,13 @@ export function MarketplaceExperience({
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroIndex((current) => (current + 1) % HERO_SLIDES.length)
+    }, 7000)
+    return () => window.clearInterval(timer)
+  }, [])
+
   const filteredProducts = useMemo(() => {
     const min = Number(minPrice)
     const max = Number(maxPrice)
@@ -104,6 +111,18 @@ export function MarketplaceExperience({
     setCategory('')
     setMinPrice('')
     setMaxPrice('')
+  }
+
+  const changeView = (nextView: 'products' | 'shops') => {
+    if (view === nextView) return
+    if ('startViewTransition' in document) {
+      const documentWithViewTransition = document as Document & {
+        startViewTransition: (callback: () => void) => { finished: Promise<void> }
+      }
+      documentWithViewTransition.startViewTransition(() => setView(nextView))
+    } else {
+      setView(nextView)
+    }
   }
 
   const previousHero = () =>
@@ -155,7 +174,7 @@ export function MarketplaceExperience({
 
       <main id="main" className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-6 sm:px-8">
         <section aria-label="Featured marketplace collections" className="overflow-hidden rounded-[24px] border border-line bg-[var(--market-surface)] shadow-sm">
-          <div className="grid items-center lg:grid-cols-12">
+          <div key={heroIndex} data-premium-hero className="grid items-center lg:grid-cols-12">
             <div className="flex flex-col gap-4 p-6 lg:col-span-7 lg:p-10">
               <span className="w-fit rounded-full border border-line bg-[var(--market-surface)] px-3 py-1 text-xs font-semibold text-[var(--market-accent)]">
                 {hero.eyebrow}
@@ -170,7 +189,7 @@ export function MarketplaceExperience({
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setView('shops')}
+                  onClick={() => changeView('shops')}
                   className="btn btn-outline"
                 >
                   Browse shops
@@ -238,7 +257,7 @@ export function MarketplaceExperience({
             <div className="inline-flex rounded-full border border-line bg-[var(--market-surface)] p-1">
               <button
                 type="button"
-                onClick={() => setView('products')}
+                onClick={() => changeView('products')}
                 aria-current={view === 'products' ? 'page' : undefined}
                 className={`rounded-full px-4 py-2 text-sm font-semibold ${view === 'products' ? 'bg-[var(--market-surface)] shadow-sm' : 'text-muted'}`}
               >
@@ -246,7 +265,7 @@ export function MarketplaceExperience({
               </button>
               <button
                 type="button"
-                onClick={() => setView('shops')}
+                onClick={() => changeView('shops')}
                 aria-current={view === 'shops' ? 'page' : undefined}
                 className={`rounded-full px-4 py-2 text-sm font-semibold ${view === 'shops' ? 'bg-[var(--market-surface)] shadow-sm' : 'text-muted'}`}
               >

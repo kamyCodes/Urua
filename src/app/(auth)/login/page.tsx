@@ -15,14 +15,17 @@ export const metadata: Metadata = {
 }
 
 interface LoginPageProps {
-  searchParams: Promise<{ next?: string; message?: string; setup?: string }>
+  searchParams: Promise<{ next?: string; kind?: string; message?: string; setup?: string }>
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams
   const configured = isSupabaseConfigured()
   const next = params.next ? safeNextPath(params.next) : ''
-  const isCustomerNext = next.startsWith('/messages') || next.startsWith('/marketplace')
+  const isCustomerNext =
+    params.kind === 'customer' ||
+    next.startsWith('/messages') ||
+    next.startsWith('/marketplace')
 
   if (!configured) {
     return (
@@ -77,10 +80,24 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <LogInForm next={next} />
 
       <p className="mt-8 text-center text-xs leading-relaxed text-muted">
-        Need an account? Choose whether you&apos;re shopping or selling when you sign up.{' '}
-        <Link href="/" className="underline decoration-line-strong underline-offset-2 hover:text-ink">
-          Back to home
-        </Link>
+        {isCustomerNext ? (
+          <>
+            New to Urua?{' '}
+            <Link
+              href={`/signup?kind=customer${next ? `&next=${encodeURIComponent(next)}` : ''}`}
+              className="font-semibold text-ink underline decoration-line-strong underline-offset-4"
+            >
+              Create a customer account
+            </Link>
+          </>
+        ) : (
+          <>
+            Need an account? Choose whether you&apos;re shopping or selling when you sign up.{' '}
+            <Link href="/" className="underline decoration-line-strong underline-offset-2 hover:text-ink">
+              Back to home
+            </Link>
+          </>
+        )}
       </p>
     </AuthShell>
   )
